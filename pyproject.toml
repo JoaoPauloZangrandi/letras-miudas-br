@@ -1,0 +1,10 @@
+[project]
+name = "letras-miudas-br"
+version = "0.0.1"
+description = "Ofertas de renda fixa com as letras miúdas, atualizadas todo dia"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.31",
+    "truststore>=0.10.5",
+]
