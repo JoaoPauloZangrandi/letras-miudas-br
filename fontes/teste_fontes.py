@@ -4,11 +4,12 @@ Uso:   uv run python fontes/teste_fontes.py
 Saída: tabela no terminal + fontes/resultado_teste.json
 
 Dois grupos:
-  MVP        os endpoints públicos de renda fixa bancária do Open Finance (família
-             opendata-investments_bank-fixed-incomes), descobertos no diretório de
-             participantes. Sem login e sem consentimento: são dados abertos regulados.
-  CANDIDATAS fontes dos passos seguintes: CDI (BCB/SGS, usado pelo motor no Passo 3),
-             Tesouro Direto, cadastro de instituições do IF.data (BCB) e lista do FGC.
+  OPEN FINANCE  os endpoints públicos das 5 famílias de investimentos (opendata-investments_*:
+                renda fixa bancária, fundos, crédito privado, Tesouro e renda variável),
+                descobertos no diretório de participantes. Sem login e sem consentimento:
+                são dados abertos regulados. Uma requisição por endpoint.
+  CANDIDATAS    fontes dos passos seguintes: CDI (BCB/SGS), Tesouro Direto, cadastro de
+                instituições do IF.data (BCB) e lista do FGC.
 """
 import json
 import time
@@ -27,7 +28,7 @@ truststore.inject_into_ssl()
 import requests  # noqa: E402 - precisa vir depois do inject_into_ssl()
 
 DIRETORIO = "https://data.directory.openbankingbrasil.org.br/participants"
-FAMILIA = "opendata-investments_bank-fixed-incomes"
+FAMILIAS = ["bank-fixed-incomes", "funds", "credit-fixed-incomes", "treasure-titles", "variable-incomes"]
 HEADERS = {"User-Agent": "Mozilla/5.0 (letras-miudas-br; teste de fontes)"}
 TIMEOUT = 30
 SAIDA = Path(__file__).with_name("resultado_teste.json")
@@ -37,35 +38,38 @@ def get(url, **kw):
     return requests.get(url, headers=HEADERS, timeout=TIMEOUT, **kw)
 
 
-# ---------- grupo MVP: Open Finance, renda fixa bancária ----------
+# ---------- grupo OPEN FINANCE: as 5 famílias de investimentos ----------
 
-def endpoints_renda_fixa():
-    """Lê o diretório e devolve (n_organizacoes, [(marca, organizacao, url)]) sem URL repetida.
+def diretorio():
+    r = get(DIRETORIO)
+    r.raise_for_status()
+    return r.json()
+
+
+def endpoints_familia(orgs, familia):
+    """[(familia, marca, organizacao, url)] sem URL repetida.
 
     Várias marcas do mesmo grupo apontam para o mesmo endpoint (ex.: Itaú, Íon e Itaú
     Empresas); a URL é a unidade testada.
     """
-    r = get(DIRETORIO)
-    r.raise_for_status()
-    orgs = r.json()
     vistos, lista = set(), []
     for org in orgs:
         for srv in org.get("AuthorisationServers") or []:
             for api in srv.get("ApiResources") or []:
-                if api.get("ApiFamilyType") != FAMILIA:
+                if api.get("ApiFamilyType") != f"opendata-investments_{familia}":
                     continue
                 for ep in api.get("ApiDiscoveryEndpoints") or []:
                     url = ep.get("ApiEndpoint")
                     if url and url not in vistos:
                         vistos.add(url)
-                        lista.append((srv.get("CustomerFriendlyName"), org.get("OrganisationName"), url))
-    return len(orgs), sorted(lista, key=lambda x: (x[0] or "").lower())
+                        lista.append((familia, srv.get("CustomerFriendlyName"), org.get("OrganisationName"), url))
+    return sorted(lista, key=lambda x: (x[1] or "").lower())
 
 
 def testa_endpoint(item):
-    marca, org, url = item
+    familia, marca, org, url = item
     t0 = time.perf_counter()
-    res = {"grupo": "MVP", "fonte": marca, "organizacao": org, "url": url}
+    res = {"grupo": "OPEN FINANCE", "familia": familia, "fonte": marca, "organizacao": org, "url": url}
     try:
         r = get(url)
         r.raise_for_status()
@@ -151,33 +155,43 @@ def testa_candidata(nome, fn):
 
 def main():
     inicio = datetime.now()
-    n_orgs, eps = endpoints_renda_fixa()
-    print(f"Diretório do Open Finance: {n_orgs} organizações; "
-          f"{len(eps)} endpoints distintos de {FAMILIA}\n")
+    orgs = diretorio()
+    eps = [e for fam in FAMILIAS for e in endpoints_familia(orgs, fam)]
+    print(f"Diretório do Open Finance: {len(orgs)} organizações; "
+          f"{len(eps)} endpoints nas {len(FAMILIAS)} famílias de investimentos\n")
 
     with ThreadPoolExecutor(max_workers=12) as ex:  # 1 requisição por endpoint
-        mvp = list(ex.map(testa_endpoint, eps))
+        of = list(ex.map(testa_endpoint, eps))
     cand = [testa_candidata(n, f) for n, f in CANDIDATAS]
 
-    print(f"{'':2} {'fonte':40} {'seg':>5}  detalhe")
-    for r in mvp + cand:
+    print("Falhas no Open Finance (todas as demais responderam):")
+    for r in of:
+        if not r["ok"]:
+            print(f"  XX {r['familia']:22} {(r['fonte'] or '?')[:32]:32} {r['detalhe']}")
+    resumo_of = {}
+    for fam in FAMILIAS:
+        rs = [r for r in of if r["familia"] == fam]
+        resumo_of[fam] = {"ok": sum(r["ok"] for r in rs), "total": len(rs)}
+        print(f"  {fam:22} {resumo_of[fam]['ok']}/{resumo_of[fam]['total']} OK")
+
+    print("\nCandidatas:")
+    for r in cand:
         marca = "OK" if r["ok"] else "XX"
         extra = f"  [data: {r['data_mais_recente']}]" if r.get("data_mais_recente") else ""
-        print(f"{marca:2} {(r['fonte'] or '?')[:40]:40} {r['segundos']:>5}  {r['detalhe']}{extra}")
+        print(f"  {marca} {r['fonte'][:30]:30} {r['segundos']:>5}  {r['detalhe']}{extra}")
         if r.get("aviso"):
-            print(f"{'':49}aviso: {r['aviso']}")
+            print(f"  {'':39}aviso: {r['aviso']}")
 
-    ok_mvp = sum(r["ok"] for r in mvp)
+    ok_of = sum(r["ok"] for r in of)
     ok_cand = sum(r["ok"] for r in cand)
-    print(f"\nMVP (Open Finance, renda fixa bancária): {ok_mvp}/{len(mvp)} OK")
-    print(f"Candidatas: {ok_cand}/{len(cand)} OK")
+    print(f"\nOpen Finance: {ok_of}/{len(of)} OK | Candidatas: {ok_cand}/{len(cand)} OK")
 
     SAIDA.write_text(json.dumps({
         "executado_em": inicio.isoformat(timespec="seconds"),
-        "organizacoes_no_diretorio": n_orgs,
-        "resumo": {"mvp_ok": ok_mvp, "mvp_total": len(mvp),
+        "organizacoes_no_diretorio": len(orgs),
+        "resumo": {"open_finance": resumo_of, "open_finance_ok": ok_of, "open_finance_total": len(of),
                    "candidatas_ok": ok_cand, "candidatas_total": len(cand)},
-        "resultados": mvp + cand,
+        "resultados": of + cand,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Resultado salvo em {SAIDA}")
 

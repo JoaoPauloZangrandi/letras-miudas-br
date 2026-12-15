@@ -1,15 +1,38 @@
 {
-  "executado_em": "2026-12-15T19:52:38",
+  "executado_em": "2026-12-15T20:26:37",
   "organizacoes_no_diretorio": 104,
   "resumo": {
-    "mvp_ok": 42,
-    "mvp_total": 44,
+    "open_finance": {
+      "bank-fixed-incomes": {
+        "ok": 41,
+        "total": 44
+      },
+      "funds": {
+        "ok": 29,
+        "total": 31
+      },
+      "credit-fixed-incomes": {
+        "ok": 20,
+        "total": 20
+      },
+      "treasure-titles": {
+        "ok": 21,
+        "total": 21
+      },
+      "variable-incomes": {
+        "ok": 24,
+        "total": 24
+      }
+    },
+    "open_finance_ok": 135,
+    "open_finance_total": 140,
     "candidatas_ok": 4,
     "candidatas_total": 4
   },
   "resultados": [
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "ASA Sociedade Credito Fina Invest. S.A.",
       "organizacao": "ASA SOCIEDADE DE CREDITO FINANCIAMENTO E INVESTIMENTO S.A.",
       "url": "https://api-opf.asa.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -17,10 +40,11 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.3
+      "segundos": 1.4
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Azimut Brasil",
       "organizacao": "BANCO XP S.A.",
       "url": "https://banking-openfinance-azimutbrasil.xpi.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -28,10 +52,11 @@
       "linhas_pag1": 25,
       "total_registros": 102,
       "detalhe": "25 linhas na pág. 1; totalRecords=102",
-      "segundos": 1.0
+      "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco Bmg S.A",
       "organizacao": "BCO BMG S.A.",
       "url": "https://api-bmg.bancobmg.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -39,10 +64,11 @@
       "linhas_pag1": 27,
       "total_registros": 27,
       "detalhe": "27 linhas na pág. 1; totalRecords=27",
-      "segundos": 2.0
+      "segundos": 2.2
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco BRB",
       "organizacao": "BRB - BCO DE BRASILIA S.A.",
       "url": "https://obk.brb.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -53,7 +79,8 @@
       "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "banco BV - Corporate",
       "organizacao": "BCO VOTORANTIM S.A.",
       "url": "https://api-openbanking.bvopen.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -61,10 +88,11 @@
       "linhas_pag1": 9,
       "total_registros": 9,
       "detalhe": "9 linhas na pág. 1; totalRecords=9",
-      "segundos": 1.1
+      "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "banco Digio",
       "organizacao": "BANCO DIGIO",
       "url": "https://openbanking.digio.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -75,7 +103,8 @@
       "segundos": 1.0
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco do Brasil",
       "organizacao": "BANCO DO BRASIL S.A.",
       "url": "https://opendata.api.bb.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -86,18 +115,18 @@
       "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco do Nordeste do Brasil S.A.",
       "organizacao": "BCO DO NORDESTE DO BRASIL S.A.",
       "url": "https://api.openfinance.bnb.gov.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
-      "ok": true,
-      "linhas_pag1": 12,
-      "total_registros": 12,
-      "detalhe": "12 linhas na pág. 1; totalRecords=12",
-      "segundos": 1.1
+      "ok": false,
+      "detalhe": "HTTPError: 500 Server Error: Internal Server Error for url: https://api.openfinance.bnb.gov.br/open-b",
+      "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco Guanabara",
       "organizacao": "BCO GUANABARA S.A.",
       "url": "https://openbanking.bancoguanabara.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -108,27 +137,30 @@
       "segundos": 1.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco Inter PF",
       "organizacao": "BANCO INTER",
       "url": "https://api.openbanking.bancointer.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
       "ok": true,
       "linhas_pag1": 25,
-      "total_registros": 890,
-      "detalhe": "25 linhas na pág. 1; totalRecords=890",
-      "segundos": 0.9
+      "total_registros": 888,
+      "detalhe": "25 linhas na pág. 1; totalRecords=888",
+      "segundos": 0.8
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco Mercantil",
       "organizacao": "BCO MERCANTIL DO BRASIL S.A.",
       "url": "https://openfinance.mercantil.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
       "ok": false,
       "detalhe": "SSLError: HTTPSConnectionPool(host='openfinance.mercantil.com.br', port=443): Max retries exceeded w",
-      "segundos": 1.0
+      "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco PAN",
       "organizacao": "BANCO PAN",
       "url": "https://api-openbanking.bancopan.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -136,10 +168,11 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.3
+      "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco Safra",
       "organizacao": "BCO SAFRA S.A.",
       "url": "https://api.safra.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -147,10 +180,11 @@
       "linhas_pag1": 25,
       "total_registros": 115,
       "detalhe": "25 linhas na pág. 1; totalRecords=115",
-      "segundos": 0.8
+      "segundos": 0.7
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco Santander Pessoa Física",
       "organizacao": "BCO SANTANDER (BRASIL) S.A.",
       "url": "https://openbanking.api.santander.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -158,10 +192,11 @@
       "linhas_pag1": 25,
       "total_registros": 60,
       "detalhe": "25 linhas na pág. 1; totalRecords=60",
-      "segundos": 0.7
+      "segundos": 0.8
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco XP S.A.",
       "organizacao": "BANCO XP S.A.",
       "url": "https://banking-openfinance.xpi.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -169,10 +204,11 @@
       "linhas_pag1": 25,
       "total_registros": 9303,
       "detalhe": "25 linhas na pág. 1; totalRecords=9303",
-      "segundos": 0.9
+      "segundos": 0.8
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco XP S.A. (Rico)",
       "organizacao": "BANCO XP S.A.",
       "url": "https://banking-openfinance.xpi.com.br/rico/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -180,10 +216,11 @@
       "linhas_pag1": 25,
       "total_registros": 1468,
       "detalhe": "25 linhas na pág. 1; totalRecords=1468",
-      "segundos": 1.0
+      "segundos": 0.8
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banco XP S.A. (XP Empresas)",
       "organizacao": "BANCO XP S.A.",
       "url": "https://banking-openfinance-empresas.xpi.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -194,7 +231,8 @@
       "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Banrisul",
       "organizacao": "BCO DO ESTADO DO RS S.A.",
       "url": "https://openbanking.banrisul.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -202,10 +240,11 @@
       "linhas_pag1": 15,
       "total_registros": 15,
       "detalhe": "15 linhas na pág. 1; totalRecords=15",
-      "segundos": 0.9
+      "segundos": 0.8
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Bradesco Pessoa Física",
       "organizacao": "BANCO BRADESCO SA",
       "url": "https://api.bradesco.com/bradesco/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -213,10 +252,11 @@
       "linhas_pag1": 25,
       "total_registros": 144,
       "detalhe": "25 linhas na pág. 1; totalRecords=144",
-      "segundos": 1.0
+      "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "BTG Banking",
       "organizacao": "BANCO BTG PACTUAL S.A.",
       "url": "https://btgmais.openbanking.btgpactual.com/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -227,7 +267,8 @@
       "segundos": 1.0
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "BTG Investimentos",
       "organizacao": "BANCO BTG PACTUAL S.A.",
       "url": "https://btgpactualdigital.openbanking.btgpactual.com/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -235,10 +276,11 @@
       "linhas_pag1": 25,
       "total_registros": 737,
       "detalhe": "25 linhas na pág. 1; totalRecords=737",
-      "segundos": 1.2
+      "segundos": 1.5
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "CAIXA",
       "organizacao": "CAIXA ECONOMICA FEDERAL",
       "url": "https://api.openbanking.caixa.gov.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -246,10 +288,11 @@
       "linhas_pag1": 25,
       "total_registros": 38,
       "detalhe": "25 linhas na pág. 1; totalRecords=38",
-      "segundos": 1.1
+      "segundos": 0.6
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "CITI",
       "organizacao": "BCO CITIBANK S.A.",
       "url": "https://obbr.745.cipbanfico.com/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -257,10 +300,11 @@
       "linhas_pag1": 3,
       "total_registros": 3,
       "detalhe": "3 linhas na pág. 1; totalRecords=3",
-      "segundos": 0.9
+      "segundos": 0.4
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Clear Corretora",
       "organizacao": "BANCO XP S.A.",
       "url": "https://banking-openfinance.xpi.com.br/clear/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -268,10 +312,11 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.0
+      "segundos": 0.7
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "InfinitePay",
       "organizacao": "CLOUDWALK INSTITUICAO DE PAGAMENTO E SERVICOS LTDA",
       "url": "https://qrcode.openfinance.banking.infinitepay.io/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -279,10 +324,11 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 1.1
+      "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Itaú",
       "organizacao": "ITAU UNIBANCO S.A.",
       "url": "https://api.itau/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -290,10 +336,11 @@
       "linhas_pag1": 100,
       "total_registros": 1726,
       "detalhe": "100 linhas na pág. 1; totalRecords=1726",
-      "segundos": 1.0
+      "segundos": 2.1
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Mercado Pago",
       "organizacao": "MERCADO PAGO INSTITUICAO DE PAGAMENTO LTDA",
       "url": "https://api.mercadopago.com/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -301,19 +348,21 @@
       "linhas_pag1": 44,
       "total_registros": 44,
       "detalhe": "44 linhas na pág. 1; totalRecords=44",
-      "segundos": 1.3
+      "segundos": 1.1
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Midway S.A.",
       "organizacao": "MIDWAY S.A. - SCFI",
       "url": "https://api-opf.midway.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
       "ok": false,
       "detalhe": "HTTPError: 403 Client Error: Forbidden for url: https://api-opf.midway.com.br/open-banking/opendata-i",
-      "segundos": 0.8
+      "segundos": 0.5
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "modalmais Trader",
       "organizacao": "BANCO XP S.A.",
       "url": "https://banking-openfinance.xpi.com.br/modal/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -321,10 +370,11 @@
       "linhas_pag1": 0,
       "total_registros": 0,
       "detalhe": "0 linhas na pág. 1; totalRecords=0",
-      "segundos": 1.2
+      "segundos": 0.8
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Monte Bravo",
       "organizacao": "BANCO XP S.A.",
       "url": "https://banking-openfinance-montebravo.xpi.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -332,10 +382,11 @@
       "linhas_pag1": 25,
       "total_registros": 1008,
       "detalhe": "25 linhas na pág. 1; totalRecords=1008",
-      "segundos": 1.0
+      "segundos": 0.8
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Neon",
       "organizacao": "Neon Pagamentos",
       "url": "https://partner.neon.com.br/open-finance/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -343,10 +394,11 @@
       "linhas_pag1": 25,
       "total_registros": 67,
       "detalhe": "25 linhas na pág. 1; totalRecords=67",
-      "segundos": 0.8
+      "segundos": 0.7
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "next",
       "organizacao": "BANCO BRADESCO SA",
       "url": "https://api.bradesco.com/next/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -354,10 +406,11 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 0.9
+      "segundos": 1.1
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Nubank",
       "organizacao": "NU PAGAMENTOS S.A. - INSTITUICAO DE PAGAMENTO",
       "url": "https://opendata.api.nubank.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -365,10 +418,11 @@
       "linhas_pag1": 26,
       "total_registros": 1,
       "detalhe": "26 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.2
+      "segundos": 0.6
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "PagBank",
       "organizacao": "PAGSEGURO",
       "url": "https://openbanking.api.pagseguro.com/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -376,10 +430,11 @@
       "linhas_pag1": 58,
       "total_registros": 58,
       "detalhe": "58 linhas na pág. 1; totalRecords=58",
-      "segundos": 1.3
+      "segundos": 0.7
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "PicPay",
       "organizacao": "PICPAY",
       "url": "https://resources.openbanking.picpay.com/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -387,10 +442,11 @@
       "linhas_pag1": 25,
       "total_registros": 180,
       "detalhe": "25 linhas na pág. 1; totalRecords=180",
-      "segundos": 2.1
+      "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Santander Corretora",
       "organizacao": "Santander CTVM S.A.",
       "url": "https://toro.api.santander.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -398,10 +454,11 @@
       "linhas_pag1": 5,
       "total_registros": 5,
       "detalhe": "5 linhas na pág. 1; totalRecords=5",
-      "segundos": 1.5
+      "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Sicoob",
       "organizacao": "Confederacao Nacional das Cooperativas do Sicoob",
       "url": "https://openfinance.sicoob.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -409,10 +466,11 @@
       "linhas_pag1": 25,
       "total_registros": 574,
       "detalhe": "25 linhas na pág. 1; totalRecords=574",
-      "segundos": 0.8
+      "segundos": 0.6
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Sicredi",
       "organizacao": "CONFEDERACAO DAS COOPERATIVAS DO SICREDI - CONFEDERACAO SICREDI",
       "url": "https://api.sicredi.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -420,10 +478,11 @@
       "linhas_pag1": 40,
       "total_registros": 40,
       "detalhe": "40 linhas na pág. 1; totalRecords=40",
-      "segundos": 0.8
+      "segundos": 0.6
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Sisprime do Brasil",
       "organizacao": "SISPRIME DO BRASIL - COOPERATIVA DE CREDITO",
       "url": "https://ob-api.sisprimedobrasil.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -431,10 +490,11 @@
       "linhas_pag1": 3,
       "total_registros": 1,
       "detalhe": "3 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.0
+      "segundos": 0.6
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Stone e Ton",
       "organizacao": "STONE PAGAMENTOS S.A.",
       "url": "https://external.openfinance.stone.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -445,7 +505,8 @@
       "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Uber Conta by Digio",
       "organizacao": "BANCO DIGIO",
       "url": "https://openbanking-uber.digio.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -453,10 +514,11 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.0
+      "segundos": 0.7
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Unicred",
       "organizacao": "COOPERATIVA CENTRAL DE CREDITO UNICRED DO BRASIL - UNICRED DO BRASIL",
       "url": "https://auth.unicred.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -467,7 +529,8 @@
       "segundos": 0.8
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "WHG",
       "organizacao": "BANCO XP S.A.",
       "url": "https://banking-openfinance-whg.xpi.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -478,7 +541,8 @@
       "segundos": 0.9
     },
     {
-      "grupo": "MVP",
+      "grupo": "OPEN FINANCE",
+      "familia": "bank-fixed-incomes",
       "fonte": "Ágora Investimentos",
       "organizacao": "AGORA CTVM S.A.",
       "url": "https://api.bradesco.com/agora/open-banking/opendata-investments/v1/bank-fixed-incomes",
@@ -486,7 +550,1155 @@
       "linhas_pag1": 25,
       "total_registros": 30,
       "detalhe": "25 linhas na pág. 1; totalRecords=30",
-      "segundos": 2.0
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "ASA Sociedade Credito Fina Invest. S.A.",
+      "organizacao": "ASA SOCIEDADE DE CREDITO FINANCIAMENTO E INVESTIMENTO S.A.",
+      "url": "https://api-opf.asa.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 1.2
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Azimut Brasil",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-azimutbrasil.xpi.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 601,
+      "detalhe": "25 linhas na pág. 1; totalRecords=601",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Banco do Brasil",
+      "organizacao": "BANCO DO BRASIL S.A.",
+      "url": "https://opendata.api.bb.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 25,
+      "detalhe": "25 linhas na pág. 1; totalRecords=25",
+      "segundos": 1.0
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Banco do Nordeste do Brasil S.A.",
+      "organizacao": "BCO DO NORDESTE DO BRASIL S.A.",
+      "url": "https://api.openfinance.bnb.gov.br/open-banking/opendata-investments/v1/funds",
+      "ok": false,
+      "detalhe": "HTTPError: 500 Server Error: Internal Server Error for url: https://api.openfinance.bnb.gov.br/open-b",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Banco Guanabara",
+      "organizacao": "BCO GUANABARA S.A.",
+      "url": "https://openbanking.bancoguanabara.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 1.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Banco Inter PF",
+      "organizacao": "BANCO INTER",
+      "url": "https://api.openbanking.bancointer.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 375,
+      "detalhe": "25 linhas na pág. 1; totalRecords=375",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Banco Mercantil",
+      "organizacao": "BCO MERCANTIL DO BRASIL S.A.",
+      "url": "https://openfinance.mercantil.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": false,
+      "detalhe": "SSLError: HTTPSConnectionPool(host='openfinance.mercantil.com.br', port=443): Max retries exceeded w",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Banco Safra",
+      "organizacao": "BCO SAFRA S.A.",
+      "url": "https://api.safra.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 685,
+      "detalhe": "25 linhas na pág. 1; totalRecords=685",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Banco Santander Pessoa Física",
+      "organizacao": "BCO SANTANDER (BRASIL) S.A.",
+      "url": "https://openbanking.api.santander.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 740,
+      "detalhe": "25 linhas na pág. 1; totalRecords=740",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Banco XP S.A.",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 626,
+      "detalhe": "25 linhas na pág. 1; totalRecords=626",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Banco XP S.A. (Rico)",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/rico/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 603,
+      "detalhe": "25 linhas na pág. 1; totalRecords=603",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Banco XP S.A. (XP Empresas)",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-empresas.xpi.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 626,
+      "detalhe": "25 linhas na pág. 1; totalRecords=626",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Banrisul",
+      "organizacao": "BCO DO ESTADO DO RS S.A.",
+      "url": "https://openbanking.banrisul.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 29,
+      "detalhe": "25 linhas na pág. 1; totalRecords=29",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Bradesco Pessoa Física",
+      "organizacao": "BANCO BRADESCO SA",
+      "url": "https://api.bradesco.com/bradesco/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 459,
+      "detalhe": "25 linhas na pág. 1; totalRecords=459",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "BTG Banking",
+      "organizacao": "BANCO BTG PACTUAL S.A.",
+      "url": "https://btgmais.openbanking.btgpactual.com/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 10723,
+      "detalhe": "25 linhas na pág. 1; totalRecords=10723",
+      "segundos": 4.2
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "BTG Investimentos",
+      "organizacao": "BANCO BTG PACTUAL S.A.",
+      "url": "https://btgpactualdigital.openbanking.btgpactual.com/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 10723,
+      "detalhe": "25 linhas na pág. 1; totalRecords=10723",
+      "segundos": 4.0
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "CAIXA",
+      "organizacao": "CAIXA ECONOMICA FEDERAL",
+      "url": "https://api.openbanking.caixa.gov.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 172,
+      "detalhe": "25 linhas na pág. 1; totalRecords=172",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Clear Corretora",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/clear/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 1,
+      "detalhe": "0 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Itaú",
+      "organizacao": "ITAU UNIBANCO S.A.",
+      "url": "https://api.itau/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 100,
+      "total_registros": 1800,
+      "detalhe": "100 linhas na pág. 1; totalRecords=1800",
+      "segundos": 1.0
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Mercado Pago",
+      "organizacao": "MERCADO PAGO INSTITUICAO DE PAGAMENTO LTDA",
+      "url": "https://api.mercadopago.com/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 4,
+      "total_registros": 4,
+      "detalhe": "4 linhas na pág. 1; totalRecords=4",
+      "segundos": 1.0
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "modalmais Trader",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/modal/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 1,
+      "detalhe": "0 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Monte Bravo",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-montebravo.xpi.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 590,
+      "detalhe": "25 linhas na pág. 1; totalRecords=590",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "next",
+      "organizacao": "BANCO BRADESCO SA",
+      "url": "https://api.bradesco.com/next/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 18,
+      "total_registros": 18,
+      "detalhe": "18 linhas na pág. 1; totalRecords=18",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Nubank",
+      "organizacao": "NU PAGAMENTOS S.A. - INSTITUICAO DE PAGAMENTO",
+      "url": "https://opendata.api.nubank.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 480,
+      "total_registros": 1,
+      "detalhe": "480 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "PagBank",
+      "organizacao": "PAGSEGURO",
+      "url": "https://openbanking.api.pagseguro.com/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 150,
+      "total_registros": 150,
+      "detalhe": "150 linhas na pág. 1; totalRecords=150",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "PicPay",
+      "organizacao": "PICPAY",
+      "url": "https://resources.openbanking.picpay.com/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 13,
+      "total_registros": 13,
+      "detalhe": "13 linhas na pág. 1; totalRecords=13",
+      "segundos": 1.1
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Santander Corretora",
+      "organizacao": "Santander CTVM S.A.",
+      "url": "https://toro.api.santander.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 11,
+      "total_registros": 11,
+      "detalhe": "11 linhas na pág. 1; totalRecords=11",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Sicoob",
+      "organizacao": "Confederacao Nacional das Cooperativas do Sicoob",
+      "url": "https://openfinance.sicoob.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 12,
+      "total_registros": 12,
+      "detalhe": "12 linhas na pág. 1; totalRecords=12",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Sicredi",
+      "organizacao": "CONFEDERACAO DAS COOPERATIVAS DO SICREDI - CONFEDERACAO SICREDI",
+      "url": "https://api.sicredi.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 25,
+      "detalhe": "25 linhas na pág. 1; totalRecords=25",
+      "segundos": 0.6
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "WHG",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-whg.xpi.com.br/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 597,
+      "detalhe": "25 linhas na pág. 1; totalRecords=597",
+      "segundos": 1.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "funds",
+      "fonte": "Ágora Investimentos",
+      "organizacao": "AGORA CTVM S.A.",
+      "url": "https://api.bradesco.com/agora/open-banking/opendata-investments/v1/funds",
+      "ok": true,
+      "linhas_pag1": 22,
+      "total_registros": 205,
+      "detalhe": "22 linhas na pág. 1; totalRecords=205",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Azimut Brasil",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-azimutbrasil.xpi.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Banco do Brasil",
+      "organizacao": "BANCO DO BRASIL S.A.",
+      "url": "https://opendata.api.bb.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 6,
+      "detalhe": "1 linhas na pág. 1; totalRecords=6",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Banco Inter PF",
+      "organizacao": "BANCO INTER",
+      "url": "https://api.openbanking.bancointer.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 25,
+      "total_registros": 776,
+      "detalhe": "25 linhas na pág. 1; totalRecords=776",
+      "segundos": 0.6
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Banco Safra",
+      "organizacao": "BCO SAFRA S.A.",
+      "url": "https://api.safra.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 10,
+      "total_registros": 10,
+      "detalhe": "10 linhas na pág. 1; totalRecords=10",
+      "segundos": 0.6
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Banco Santander Pessoa Física",
+      "organizacao": "BCO SANTANDER (BRASIL) S.A.",
+      "url": "https://openbanking.api.santander.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 6,
+      "total_registros": 6,
+      "detalhe": "6 linhas na pág. 1; totalRecords=6",
+      "segundos": 0.6
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Banco XP S.A.",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 11,
+      "total_registros": 11,
+      "detalhe": "11 linhas na pág. 1; totalRecords=11",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Banco XP S.A. (Rico)",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/rico/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 4,
+      "total_registros": 4,
+      "detalhe": "4 linhas na pág. 1; totalRecords=4",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Banco XP S.A. (XP Empresas)",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-empresas.xpi.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 11,
+      "total_registros": 11,
+      "detalhe": "11 linhas na pág. 1; totalRecords=11",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Banrisul",
+      "organizacao": "BCO DO ESTADO DO RS S.A.",
+      "url": "https://openbanking.banrisul.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 3,
+      "total_registros": 3,
+      "detalhe": "3 linhas na pág. 1; totalRecords=3",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "BTG Banking",
+      "organizacao": "BANCO BTG PACTUAL S.A.",
+      "url": "https://btgmais.openbanking.btgpactual.com/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 3,
+      "total_registros": 3,
+      "detalhe": "3 linhas na pág. 1; totalRecords=3",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "BTG Investimentos",
+      "organizacao": "BANCO BTG PACTUAL S.A.",
+      "url": "https://btgpactualdigital.openbanking.btgpactual.com/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 3,
+      "total_registros": 3,
+      "detalhe": "3 linhas na pág. 1; totalRecords=3",
+      "segundos": 2.1
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "CAIXA",
+      "organizacao": "CAIXA ECONOMICA FEDERAL",
+      "url": "https://api.openbanking.caixa.gov.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Clear Corretora",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/clear/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 0,
+      "detalhe": "0 linhas na pág. 1; totalRecords=0",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Itaú",
+      "organizacao": "ITAU UNIBANCO S.A.",
+      "url": "https://api.itau/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 9,
+      "total_registros": 9,
+      "detalhe": "9 linhas na pág. 1; totalRecords=9",
+      "segundos": 0.6
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "modalmais Trader",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/modal/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 0,
+      "detalhe": "0 linhas na pág. 1; totalRecords=0",
+      "segundos": 0.6
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Monte Bravo",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-montebravo.xpi.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 7,
+      "total_registros": 7,
+      "detalhe": "7 linhas na pág. 1; totalRecords=7",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Nubank",
+      "organizacao": "NU PAGAMENTOS S.A. - INSTITUICAO DE PAGAMENTO",
+      "url": "https://opendata.api.nubank.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 3,
+      "total_registros": 1,
+      "detalhe": "3 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Santander Corretora",
+      "organizacao": "Santander CTVM S.A.",
+      "url": "https://toro.api.santander.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 5,
+      "total_registros": 5,
+      "detalhe": "5 linhas na pág. 1; totalRecords=5",
+      "segundos": 0.6
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "WHG",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-whg.xpi.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 5,
+      "total_registros": 5,
+      "detalhe": "5 linhas na pág. 1; totalRecords=5",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "credit-fixed-incomes",
+      "fonte": "Ágora Investimentos",
+      "organizacao": "AGORA CTVM S.A.",
+      "url": "https://api.bradesco.com/agora/open-banking/opendata-investments/v1/credit-fixed-incomes",
+      "ok": true,
+      "linhas_pag1": 6,
+      "total_registros": 6,
+      "detalhe": "6 linhas na pág. 1; totalRecords=6",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Azimut Brasil",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-azimutbrasil.xpi.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Banco do Brasil",
+      "organizacao": "BANCO DO BRASIL S.A.",
+      "url": "https://opendata.api.bb.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.6
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Banco Guanabara",
+      "organizacao": "BCO GUANABARA S.A.",
+      "url": "https://openbanking.bancoguanabara.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 1.5
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Banco Inter PF",
+      "organizacao": "BANCO INTER",
+      "url": "https://api.openbanking.bancointer.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.6
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Banco Safra",
+      "organizacao": "BCO SAFRA S.A.",
+      "url": "https://api.safra.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 0.6
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Banco XP S.A.",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Banco XP S.A. (Rico)",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/rico/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Banrisul",
+      "organizacao": "BCO DO ESTADO DO RS S.A.",
+      "url": "https://openbanking.banrisul.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "BTG Investimentos",
+      "organizacao": "BANCO BTG PACTUAL S.A.",
+      "url": "https://btgpactualdigital.openbanking.btgpactual.com/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.6
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "CAIXA",
+      "organizacao": "CAIXA ECONOMICA FEDERAL",
+      "url": "https://api.openbanking.caixa.gov.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Clear Corretora",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/clear/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Itaú",
+      "organizacao": "ITAU UNIBANCO S.A.",
+      "url": "https://api.itau/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "modalmais Trader",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/modal/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 1.0
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Monte Bravo",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-montebravo.xpi.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Nubank",
+      "organizacao": "NU PAGAMENTOS S.A. - INSTITUICAO DE PAGAMENTO",
+      "url": "https://opendata.api.nubank.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "PagBank",
+      "organizacao": "PAGSEGURO",
+      "url": "https://openbanking.api.pagseguro.com/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Santander Corretora",
+      "organizacao": "Santander CTVM S.A.",
+      "url": "https://toro.api.santander.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 5,
+      "total_registros": 5,
+      "detalhe": "5 linhas na pág. 1; totalRecords=5",
+      "segundos": 1.2
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Santander Corretora PessoaFísica(Legado)",
+      "organizacao": "SANTANDER CCVM S.A.",
+      "url": "https://ccvm.api.santander.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 0,
+      "detalhe": "0 linhas na pág. 1; totalRecords=0",
+      "segundos": 1.4
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Sicoob",
+      "organizacao": "Confederacao Nacional das Cooperativas do Sicoob",
+      "url": "https://openfinance.sicoob.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "WHG",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-whg.xpi.com.br/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "treasure-titles",
+      "fonte": "Ágora Investimentos",
+      "organizacao": "AGORA CTVM S.A.",
+      "url": "https://api.bradesco.com/agora/open-banking/opendata-investments/v1/treasure-titles",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 1.0
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Azimut Brasil",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-azimutbrasil.xpi.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 0,
+      "detalhe": "0 linhas na pág. 1; totalRecords=0",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Banco do Brasil",
+      "organizacao": "BANCO DO BRASIL S.A.",
+      "url": "https://opendata.api.bb.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 4,
+      "detalhe": "1 linhas na pág. 1; totalRecords=4",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Banco Guanabara",
+      "organizacao": "BCO GUANABARA S.A.",
+      "url": "https://openbanking.bancoguanabara.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 1.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Banco Inter PF",
+      "organizacao": "BANCO INTER",
+      "url": "https://api.openbanking.bancointer.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 4,
+      "total_registros": 4,
+      "detalhe": "4 linhas na pág. 1; totalRecords=4",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Banco Safra",
+      "organizacao": "BCO SAFRA S.A.",
+      "url": "https://api.safra.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 4,
+      "total_registros": 4,
+      "detalhe": "4 linhas na pág. 1; totalRecords=4",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Banco XP S.A.",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 0,
+      "detalhe": "0 linhas na pág. 1; totalRecords=0",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Banco XP S.A. (Rico)",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/rico/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 0,
+      "detalhe": "0 linhas na pág. 1; totalRecords=0",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Banco XP S.A. (XP Empresas)",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-empresas.xpi.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 0,
+      "detalhe": "0 linhas na pág. 1; totalRecords=0",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Banrisul",
+      "organizacao": "BCO DO ESTADO DO RS S.A.",
+      "url": "https://openbanking.banrisul.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 1.1
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "BTG Banking",
+      "organizacao": "BANCO BTG PACTUAL S.A.",
+      "url": "https://btgmais.openbanking.btgpactual.com/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 3,
+      "total_registros": 3,
+      "detalhe": "3 linhas na pág. 1; totalRecords=3",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "BTG Investimentos",
+      "organizacao": "BANCO BTG PACTUAL S.A.",
+      "url": "https://btgpactualdigital.openbanking.btgpactual.com/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 3,
+      "total_registros": 3,
+      "detalhe": "3 linhas na pág. 1; totalRecords=3",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "CAIXA",
+      "organizacao": "CAIXA ECONOMICA FEDERAL",
+      "url": "https://api.openbanking.caixa.gov.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 8,
+      "total_registros": 8,
+      "detalhe": "8 linhas na pág. 1; totalRecords=8",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Clear Corretora",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/clear/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 0,
+      "detalhe": "0 linhas na pág. 1; totalRecords=0",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Itaú",
+      "organizacao": "ITAU UNIBANCO S.A.",
+      "url": "https://api.itau/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "modalmais Trader",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance.xpi.com.br/modal/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 0,
+      "detalhe": "0 linhas na pág. 1; totalRecords=0",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Monte Bravo",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-montebravo.xpi.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 0,
+      "detalhe": "0 linhas na pág. 1; totalRecords=0",
+      "segundos": 0.9
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Nubank",
+      "organizacao": "NU PAGAMENTOS S.A. - INSTITUICAO DE PAGAMENTO",
+      "url": "https://opendata.api.nubank.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 1,
+      "detalhe": "2 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.8
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "PagBank",
+      "organizacao": "PAGSEGURO",
+      "url": "https://openbanking.api.pagseguro.com/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Santander Corretora",
+      "organizacao": "Santander CTVM S.A.",
+      "url": "https://toro.api.santander.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 5,
+      "total_registros": 5,
+      "detalhe": "5 linhas na pág. 1; totalRecords=5",
+      "segundos": 1.1
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Santander Corretora PessoaFísica(Legado)",
+      "organizacao": "SANTANDER CCVM S.A.",
+      "url": "https://ccvm.api.santander.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 0,
+      "detalhe": "0 linhas na pág. 1; totalRecords=0",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Sicoob",
+      "organizacao": "Confederacao Nacional das Cooperativas do Sicoob",
+      "url": "https://openfinance.sicoob.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 2,
+      "total_registros": 2,
+      "detalhe": "2 linhas na pág. 1; totalRecords=2",
+      "segundos": 0.6
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Sicredi",
+      "organizacao": "CONFEDERACAO DAS COOPERATIVAS DO SICREDI - CONFEDERACAO SICREDI",
+      "url": "https://api.sicredi.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 1,
+      "total_registros": 1,
+      "detalhe": "1 linhas na pág. 1; totalRecords=1",
+      "segundos": 0.5
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "WHG",
+      "organizacao": "BANCO XP S.A.",
+      "url": "https://banking-openfinance-whg.xpi.com.br/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 0,
+      "total_registros": 0,
+      "detalhe": "0 linhas na pág. 1; totalRecords=0",
+      "segundos": 0.7
+    },
+    {
+      "grupo": "OPEN FINANCE",
+      "familia": "variable-incomes",
+      "fonte": "Ágora Investimentos",
+      "organizacao": "AGORA CTVM S.A.",
+      "url": "https://api.bradesco.com/agora/open-banking/opendata-investments/v1/variable-incomes",
+      "ok": true,
+      "linhas_pag1": 4,
+      "total_registros": 4,
+      "detalhe": "4 linhas na pág. 1; totalRecords=4",
+      "segundos": 0.7
     },
     {
       "grupo": "CANDIDATA",
@@ -495,7 +1707,7 @@
       "detalhe": "CDI 13.65% a.a. (SGS 4389)",
       "data_mais_recente": "14/12/2026",
       "aviso": null,
-      "segundos": 1.4
+      "segundos": 0.5
     },
     {
       "grupo": "CANDIDATA",
@@ -504,7 +1716,7 @@
       "detalhe": "CSV de preços e taxas (Tesouro Transparente)",
       "data_mais_recente": "2026-12-15T10:21:13.832234",
       "aviso": null,
-      "segundos": 0.5
+      "segundos": 0.4
     },
     {
       "grupo": "CANDIDATA",
@@ -513,7 +1725,7 @@
       "detalhe": "cadastro de instituições: CNPJ, segmento, conglomerado",
       "data_mais_recente": "202609",
       "aviso": null,
-      "segundos": 6.8
+      "segundos": 7.1
     },
     {
       "grupo": "CANDIDATA",
@@ -522,7 +1734,7 @@
       "detalhe": "página de associadas responde",
       "data_mais_recente": null,
       "aviso": "a lista não vem no HTML (é carregada por JavaScript); descobrir a API da página quando esta fonte for usada",
-      "segundos": 0.5
+      "segundos": 0.8
     }
   ]
 }
