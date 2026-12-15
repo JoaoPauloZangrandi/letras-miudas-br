@@ -17,12 +17,46 @@ Projeto pessoal, para virar público depois. Restrições: **custo zero** e **na
 
 ## Roteiro
 0. ✅ Teste das fontes (`fontes/teste_fontes.py`)
-1. Coletor do Open Finance (renda fixa bancária)
+1. ✅ Coletor do Open Finance (renda fixa bancária): `coleta/openfinance.py`
 2. Relatório "anunciado × praticado"
 3. Motor de taxa efetiva, com testes
 4. Letras miúdas do dia (promoções)
 5. Página com ranking e calculadora
 6. Rodada diária automática
+
+## Cobertura do coletor (15/12/2026)
+
+`uv run python -m coleta.openfinance` baixa todas as páginas de todos os endpoints da família
+`opendata-investments_bank-fixed-incomes` e guarda o bruto do dia em `dados/raw/AAAA-MM-DD/`.
+Na base `dados/letras.duckdb` ficam a tabela `of_rfb` (um produto por linha, com a linha original
+em `linha_json`), a tabela `of_cobertura` (situação de cada endpoint) e a view `of_rfb_unico`
+(sem espelhos). Leva cerca de 2 minutos.
+
+| Situação | Endpoints |
+|---|---|
+| Completo (38) | todos os demais |
+| Completo, mas com total declarado errado (2) | Nubank (entrega 26, declara 1), Sisprime (entrega 3, declara 1) |
+| **Incompleto, por defeito do servidor (2)** | **Bradesco: 25 de 144; Ágora: 25 de 30.** O servidor ignora a paginação: qualquer página, até o próprio `links.next`, devolve a página 1 |
+| Sem acesso (2) | Mercantil (certificado vencido), Midway (HTTP 403) |
+
+**Números:**
+- **Produtos:** 26.725 linhas, que viram **16.685 sem espelhos**. XP Empresas publica a mesma
+  prateleira da XP, e BTG Investimentos a mesma do BTG Banking.
+- **Emissores e distribuidores:** **477 emissores distintos** (CNPJ), 308 deles cooperativas do
+  Sicoob, e 340 CNPJs de distribuidor.
+- **Por tipo:** CDB 12.952, LCA 2.513, LCI 783, RDB 434. O BTG publicou ainda 1 CRI, 1 CRA e
+  1 debênture nesta família, que é a errada.
+- **Prateleiras com emissores de terceiros:** Itaú (147 emissores), BTG (59), Inter (30),
+  Ágora (14, incompleta), PicPay (11), Mercado Pago (9), Santander Corretora (5).
+- **XP sem terceiros:** XP, Rico e os escritórios ligados à XP (Monte Bravo, Azimut, WHG)
+  mostram só o Banco XP. A prateleira de terceiros da XP não está nos dados abertos.
+
+**Observações sobre os dados, para a normalização do Passo 2:**
+- "DI" aparece como sinônimo de CDI (Itaú, Santander, PicPay, BRB).
+- O Inter publica máximo = 0 em todas as 888 linhas; para ele valem só as faixas.
+- Os pré-fixados (10.614) se concentram em XP, Rico, Monte Bravo e Itaú.
+- O % de operações das 4 faixas nem sempre soma 1.
+- Uma linha usa "Diário" no lugar do valor padrão "DIARIA".
 
 ## Resultado do teste de fontes (15/12/2026)
 
@@ -63,5 +97,7 @@ ICP-Brasil precisa estar instalada no sistema.
 
 ## Rodar
 ```
-uv run python fontes/teste_fontes.py
+uv run python fontes/teste_fontes.py              # testa as fontes
+uv run python -m coleta.openfinance               # coleta do dia (bruto + base + resumo de cobertura)
+uv run python -m coleta.openfinance --sem-baixar  # recarrega a base a partir do bruto do dia, sem rede
 ```

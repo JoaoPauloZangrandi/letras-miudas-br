@@ -2,10 +2,14 @@
 
 - Projeto pessoal (público depois): ofertas de renda fixa com as letras miúdas (ver README).
   O usuário trabalha com risco de mercado no Brasil.
+- **Foco: o mapeamento completo dos produtos.** Cobrir todas as instituições e todos os
+  produtos, preservando todos os campos (bruto + `linha_json`) e deixando as lacunas explícitas
+  ("X de N", quantos faltam, por quê). Interface e UX são secundárias.
 - Restrições: **custo zero** e **nada que exija login** em site ou app de instituição. A coleta
   é educada: sequencial, com pausa curta e User-Agent do projeto.
-- Stack: Python + uv + requests + truststore (DuckDB e pytest entram nos passos 1 e 3). Evitar
-  dependência nova sem necessidade.
+- Dados em `dados/` (fora do git): bruto diário em `raw/AAAA-MM-DD/` e base `letras.duckdb`.
+- Stack: Python + uv + requests + truststore + DuckDB (o pytest entra com o motor de taxa
+  efetiva). Evitar dependência nova sem necessidade.
 - Ir um passo por vez seguindo o roteiro do README; mostrar o plano antes de construir e esperar
   o OK.
 - Nunca afirmar que uma fonte funciona sem rodar `uv run python fontes/teste_fontes.py`.
