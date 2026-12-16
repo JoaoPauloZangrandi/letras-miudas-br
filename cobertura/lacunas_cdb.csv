@@ -14,7 +14,7 @@ cnpj8,nome,classificacao,canal,evidencia_url,evidencia,verificado_em
 15124464,BANCO BESA S.A.,grupo_sem_cdb_no_varejo,,Open Finance (BTG Banking e Banco PAN),o conglomerado BTG publica a prateleira de renda fixa completa no Open Finance e nela não há CDB deste emissor,2026-12-15
 76543115,BANCO SISTEMA S.A.,grupo_sem_cdb_no_varejo,,Open Finance (BTG Banking e Banco PAN),o conglomerado BTG publica a prateleira de renda fixa completa no Open Finance e nela não há CDB deste emissor,2026-12-15
 02682287,PAN FINANCEIRA S.A. - SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTOS,grupo_sem_cdb_no_varejo,,Open Finance (BTG Banking e Banco PAN),o CDB do grupo no varejo é do Banco PAN; nenhuma prateleira do Open Finance tem CDB da Pan Financeira,2026-12-15
-27098060,BANCO DIGIO S.A.,grupo_sem_cdb_no_varejo,,"Open Finance (Bradesco, Digio, next)",as marcas do conglomerado Bradesco (inclusive o Digio) publicam renda fixa completa no Open Finance sem CDB deste emissor,2026-12-15
+27098060,BANCO DIGIO S.A.,varejo_canal_proprio,site e app,https://www.digio.com.br/cdb,"o site oferece o CDB do Digio com taxa pública (102% do CDI em 16/12/2026), embora o Open Finance do grupo Bradesco não traga CDB deste emissor",2026-12-16
 01181521,BANCO COOPERATIVO SICREDI S.A.,so_lca_lci_no_varejo,cooperativas Sicredi,Open Finance (Sicredi) e https://www.sicredi.com.br/home/,"no Open Finance aparece só com LCA e LCI; o associado aplica pela cooperativa, que capta por RDC",2026-12-16
 02038232,BANCO COOPERATIVO SICOOB S.A. - BANCO SICOOB,so_lca_lci_no_varejo,cooperativas Sicoob,https://www.sicoob.com.br/,"o site lista para o associado RDC, LCA, fundos e poupança, sem CDB; no Open Finance só LCA e LCI deste emissor",2026-12-16
 92816560,BANCO REGIONAL DE DESENVOLVIMENTO DO EXTREMO SUL,so_lca_lci_no_varejo,distribuidores do Open Finance,Open Finance,"no Open Finance aparece só com LCA (6 linhas), sem CDB",2026-12-15
@@ -28,7 +28,7 @@ cnpj8,nome,classificacao,canal,evidencia_url,evidencia,verificado_em
 00122327,SANTINVEST S.A. - CREDITO FINANCIAMENTO E INVESTIMENTOS,varejo_canal_proprio,portal do investidor,https://www.santinvest.com.br/,oferece renda fixa a pessoa física pelo portal do investidor; taxas não publicadas na página inicial,2026-12-16
 80271455,RNX S/A SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,varejo_canal_proprio,atendimento direto,https://www.bancornx.com.br/,o site oferece aplicação em CDB da própria RNX; taxas não publicadas,2026-12-16
 07512441,HS FINANCEIRA S/A CREDITO FINANCIAMENTO E INVESTIMENTOS,varejo_canal_proprio,site e app,https://hsfinanceira.com.br/,o site oferece CDB da HS Financeira para pessoa física; taxas não publicadas na página inicial,2026-12-16
-57771416,MÉRITO SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,varejo_canal_proprio,plataforma Mérito,https://merito.inc/,o site informa investimentos em CDB/RDB mantidos na Mérito SCFI com garantia do FGC,2026-12-16
+57771416,MÉRITO SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,varejo_canal_proprio,app Mérito,https://merito.inc/aplicativo,"a página do app lista CDBs da Mérito SCFI com taxa (de 100% a 110% do CDI em 16/12/2026), com FGC",2026-12-16
 33042151,BANCO DE LA NACION ARGENTINA,varejo_canal_proprio,agência (sucursal São Paulo),https://www.bnabr.com.br/,abre conta para pessoa física e capta depósito a prazo fixo nas sucursais; taxas não publicadas,2026-12-16
 07799277,VALOR S/A SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,varejo_via_distribuidor,Nova Futura,https://www.novafutura.com.br/renda-fixa,"CDB a 112% do CDI, vencimento dez/2029, mínimo R$ 10 mil, nos destaques públicos da Nova Futura",2026-12-16
 04866275,BANCO INBURSA S.A.,indeterminado,,https://www.bancoinbursa.com.br/home,o site só oferece crédito consignado; nenhum produto de investimento,2026-12-16
@@ -57,7 +57,7 @@ cnpj8,nome,classificacao,canal,evidencia_url,evidencia,verificado_em
 07441209,BANCO MONEO S.A.,indeterminado,,https://www.bancomoneo.com.br/,o site só oferece produtos para empresas (grupo Marcopolo); nenhum investimento,2026-12-16
 23511655,DEUTSCHE SPARKASSEN LEASING DO BRASIL BANCO MÚLTIPLO S.A.,indeterminado,,,sem site no cadastro do BCB,2026-12-16
 28145829,BANCO DE DESENVOLVIMENTO DO ESPIRITO SANTO S.A.,indeterminado,,https://www.bandes.com.br/,a página inicial não tem texto legível,2026-12-16
-34169557,BANCO MERCANTIL DE INVESTIMENTOS S/A,indeterminado,,Open Finance (Banco Mercantil),o endpoint de renda fixa do Mercantil no Open Finance está com o certificado vencido desde 12/12/2026; dados não coletados,2026-12-16
+34169557,BANCO MERCANTIL DE INVESTIMENTOS S/A,grupo_sem_cdb_no_varejo,,Open Finance (Banco Mercantil),"o Mercantil voltou a responder no Open Finance em 16/12/2026 (certificado renovado); a prateleira de renda fixa do grupo só tem CDB do Banco Mercantil do Brasil, nenhum deste emissor",2026-12-16
 49288113,"KANASTRA FINANCEIRA S.A, CREDITO, FINANCIAMENTO E INVESTIMENTO",indeterminado,,https://www.kanastra.com.br/,a página inicial não tem texto legível,2026-12-16
 48755901,SOLFÁCIL SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,indeterminado,,https://solfacil.com.br/,o site oferece financiamento solar e de veículos; nenhum investimento,2026-12-16
 33132044,BANCO CEDULA S.A.,indeterminado,,https://www.bancocedula.com.br/,o site está com certificado inválido (não aberto),2026-12-16

@@ -48,4 +48,6 @@ def get_json(url, params=None):
 def get_texto(url, params=None):
     """GET que devolve (texto, URL final), para páginas HTML."""
     r = _get(url, params)
+    if "charset" not in r.headers.get("content-type", "").lower():
+        r.encoding = r.apparent_encoding  # sem charset no cabeçalho, o requests supõe latin-1
     return r.text, r.url

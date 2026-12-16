@@ -1,14 +1,14 @@
 {
-  "executado_em": "2026-12-16T16:42:05",
+  "executado_em": "2026-12-16T19:09:07",
   "organizacoes_no_diretorio": 104,
   "resumo": {
     "open_finance": {
       "bank-fixed-incomes": {
-        "ok": 42,
+        "ok": 43,
         "total": 44
       },
       "funds": {
-        "ok": 30,
+        "ok": 31,
         "total": 31
       },
       "credit-fixed-incomes": {
@@ -24,10 +24,10 @@
         "total": 24
       }
     },
-    "open_finance_ok": 137,
+    "open_finance_ok": 139,
     "open_finance_total": 140,
-    "candidatas_ok": 7,
-    "candidatas_total": 7
+    "candidatas_ok": 8,
+    "candidatas_total": 8
   },
   "resultados": [
     {
@@ -52,7 +52,7 @@
       "linhas_pag1": 25,
       "total_registros": 102,
       "detalhe": "25 linhas na pág. 1; totalRecords=102",
-      "segundos": 1.1
+      "segundos": 1.2
     },
     {
       "grupo": "OPEN FINANCE",
@@ -64,7 +64,7 @@
       "linhas_pag1": 27,
       "total_registros": 27,
       "detalhe": "27 linhas na pág. 1; totalRecords=27",
-      "segundos": 3.3
+      "segundos": 2.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -76,7 +76,7 @@
       "linhas_pag1": 9,
       "total_registros": 9,
       "detalhe": "9 linhas na pág. 1; totalRecords=9",
-      "segundos": 1.1
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -88,7 +88,7 @@
       "linhas_pag1": 9,
       "total_registros": 9,
       "detalhe": "9 linhas na pág. 1; totalRecords=9",
-      "segundos": 1.4
+      "segundos": 1.2
     },
     {
       "grupo": "OPEN FINANCE",
@@ -100,7 +100,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.3
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -112,7 +112,7 @@
       "linhas_pag1": 1,
       "total_registros": 22,
       "detalhe": "1 linhas na pág. 1; totalRecords=22",
-      "segundos": 1.0
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -124,7 +124,7 @@
       "linhas_pag1": 12,
       "total_registros": 12,
       "detalhe": "12 linhas na pág. 1; totalRecords=12",
-      "segundos": 1.4
+      "segundos": 1.1
     },
     {
       "grupo": "OPEN FINANCE",
@@ -136,7 +136,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.9
+      "segundos": 1.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -146,9 +146,9 @@
       "url": "https://api.openbanking.bancointer.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
       "ok": true,
       "linhas_pag1": 25,
-      "total_registros": 881,
-      "detalhe": "25 linhas na pág. 1; totalRecords=881",
-      "segundos": 1.0
+      "total_registros": 897,
+      "detalhe": "25 linhas na pág. 1; totalRecords=897",
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -156,8 +156,10 @@
       "fonte": "Banco Mercantil",
       "organizacao": "BCO MERCANTIL DO BRASIL S.A.",
       "url": "https://openfinance.mercantil.com.br/open-banking/opendata-investments/v1/bank-fixed-incomes",
-      "ok": false,
-      "detalhe": "SSLError: HTTPSConnectionPool(host='openfinance.mercantil.com.br', port=443): Max retries exceeded w",
+      "ok": true,
+      "linhas_pag1": 4,
+      "total_registros": 4,
+      "detalhe": "4 linhas na pág. 1; totalRecords=4",
       "segundos": 1.2
     },
     {
@@ -170,7 +172,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.1
+      "segundos": 1.2
     },
     {
       "grupo": "OPEN FINANCE",
@@ -182,7 +184,7 @@
       "linhas_pag1": 25,
       "total_registros": 115,
       "detalhe": "25 linhas na pág. 1; totalRecords=115",
-      "segundos": 0.8
+      "segundos": 0.7
     },
     {
       "grupo": "OPEN FINANCE",
@@ -194,7 +196,7 @@
       "linhas_pag1": 25,
       "total_registros": 60,
       "detalhe": "25 linhas na pág. 1; totalRecords=60",
-      "segundos": 0.7
+      "segundos": 0.6
     },
     {
       "grupo": "OPEN FINANCE",
@@ -206,7 +208,7 @@
       "linhas_pag1": 25,
       "total_registros": 9303,
       "detalhe": "25 linhas na pág. 1; totalRecords=9303",
-      "segundos": 1.0
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -218,7 +220,7 @@
       "linhas_pag1": 25,
       "total_registros": 1468,
       "detalhe": "25 linhas na pág. 1; totalRecords=1468",
-      "segundos": 0.9
+      "segundos": 0.7
     },
     {
       "grupo": "OPEN FINANCE",
@@ -230,7 +232,7 @@
       "linhas_pag1": 25,
       "total_registros": 9303,
       "detalhe": "25 linhas na pág. 1; totalRecords=9303",
-      "segundos": 1.1
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -242,7 +244,7 @@
       "linhas_pag1": 15,
       "total_registros": 15,
       "detalhe": "15 linhas na pág. 1; totalRecords=15",
-      "segundos": 0.9
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -254,7 +256,7 @@
       "linhas_pag1": 25,
       "total_registros": 144,
       "detalhe": "25 linhas na pág. 1; totalRecords=144",
-      "segundos": 0.9
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -266,7 +268,7 @@
       "linhas_pag1": 25,
       "total_registros": 737,
       "detalhe": "25 linhas na pág. 1; totalRecords=737",
-      "segundos": 1.1
+      "segundos": 1.3
     },
     {
       "grupo": "OPEN FINANCE",
@@ -278,7 +280,7 @@
       "linhas_pag1": 25,
       "total_registros": 737,
       "detalhe": "25 linhas na pág. 1; totalRecords=737",
-      "segundos": 2.9
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -290,7 +292,7 @@
       "linhas_pag1": 25,
       "total_registros": 38,
       "detalhe": "25 linhas na pág. 1; totalRecords=38",
-      "segundos": 0.9
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -302,7 +304,7 @@
       "linhas_pag1": 3,
       "total_registros": 3,
       "detalhe": "3 linhas na pág. 1; totalRecords=3",
-      "segundos": 0.6
+      "segundos": 0.7
     },
     {
       "grupo": "OPEN FINANCE",
@@ -326,7 +328,7 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 1.0
+      "segundos": 1.1
     },
     {
       "grupo": "OPEN FINANCE",
@@ -338,7 +340,7 @@
       "linhas_pag1": 100,
       "total_registros": 1726,
       "detalhe": "100 linhas na pág. 1; totalRecords=1726",
-      "segundos": 1.1
+      "segundos": 0.7
     },
     {
       "grupo": "OPEN FINANCE",
@@ -408,7 +410,7 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 0.8
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -420,7 +422,7 @@
       "linhas_pag1": 26,
       "total_registros": 1,
       "detalhe": "26 linhas na pág. 1; totalRecords=1",
-      "segundos": 0.7
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -456,7 +458,7 @@
       "linhas_pag1": 5,
       "total_registros": 5,
       "detalhe": "5 linhas na pág. 1; totalRecords=5",
-      "segundos": 0.9
+      "segundos": 1.2
     },
     {
       "grupo": "OPEN FINANCE",
@@ -504,7 +506,7 @@
       "linhas_pag1": 36,
       "total_registros": 36,
       "detalhe": "36 linhas na pág. 1; totalRecords=36",
-      "segundos": 1.1
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -516,7 +518,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.0
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -540,7 +542,7 @@
       "linhas_pag1": 21,
       "total_registros": 21,
       "detalhe": "21 linhas na pág. 1; totalRecords=21",
-      "segundos": 1.2
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -552,7 +554,7 @@
       "linhas_pag1": 25,
       "total_registros": 30,
       "detalhe": "25 linhas na pág. 1; totalRecords=30",
-      "segundos": 1.3
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -564,7 +566,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 2.2
+      "segundos": 1.3
     },
     {
       "grupo": "OPEN FINANCE",
@@ -576,7 +578,7 @@
       "linhas_pag1": 25,
       "total_registros": 601,
       "detalhe": "25 linhas na pág. 1; totalRecords=601",
-      "segundos": 3.9
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -588,7 +590,7 @@
       "linhas_pag1": 25,
       "total_registros": 25,
       "detalhe": "25 linhas na pág. 1; totalRecords=25",
-      "segundos": 3.6
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -600,7 +602,7 @@
       "linhas_pag1": 19,
       "total_registros": 19,
       "detalhe": "19 linhas na pág. 1; totalRecords=19",
-      "segundos": 3.8
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -612,7 +614,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 4.7
+      "segundos": 1.7
     },
     {
       "grupo": "OPEN FINANCE",
@@ -624,7 +626,7 @@
       "linhas_pag1": 25,
       "total_registros": 375,
       "detalhe": "25 linhas na pág. 1; totalRecords=375",
-      "segundos": 3.3
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -632,9 +634,11 @@
       "fonte": "Banco Mercantil",
       "organizacao": "BCO MERCANTIL DO BRASIL S.A.",
       "url": "https://openfinance.mercantil.com.br/open-banking/opendata-investments/v1/funds",
-      "ok": false,
-      "detalhe": "SSLError: HTTPSConnectionPool(host='openfinance.mercantil.com.br', port=443): Max retries exceeded w",
-      "segundos": 3.3
+      "ok": true,
+      "linhas_pag1": 5,
+      "total_registros": 5,
+      "detalhe": "5 linhas na pág. 1; totalRecords=5",
+      "segundos": 1.3
     },
     {
       "grupo": "OPEN FINANCE",
@@ -646,7 +650,7 @@
       "linhas_pag1": 25,
       "total_registros": 685,
       "detalhe": "25 linhas na pág. 1; totalRecords=685",
-      "segundos": 3.5
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -658,7 +662,7 @@
       "linhas_pag1": 25,
       "total_registros": 740,
       "detalhe": "25 linhas na pág. 1; totalRecords=740",
-      "segundos": 3.2
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -670,7 +674,7 @@
       "linhas_pag1": 25,
       "total_registros": 626,
       "detalhe": "25 linhas na pág. 1; totalRecords=626",
-      "segundos": 3.5
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -682,7 +686,7 @@
       "linhas_pag1": 25,
       "total_registros": 603,
       "detalhe": "25 linhas na pág. 1; totalRecords=603",
-      "segundos": 3.3
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -694,7 +698,7 @@
       "linhas_pag1": 25,
       "total_registros": 626,
       "detalhe": "25 linhas na pág. 1; totalRecords=626",
-      "segundos": 3.1
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -706,7 +710,7 @@
       "linhas_pag1": 25,
       "total_registros": 29,
       "detalhe": "25 linhas na pág. 1; totalRecords=29",
-      "segundos": 2.1
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -718,7 +722,7 @@
       "linhas_pag1": 25,
       "total_registros": 459,
       "detalhe": "25 linhas na pág. 1; totalRecords=459",
-      "segundos": 0.8
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -728,9 +732,9 @@
       "url": "https://btgmais.openbanking.btgpactual.com/open-banking/opendata-investments/v1/funds",
       "ok": true,
       "linhas_pag1": 25,
-      "total_registros": 10725,
-      "detalhe": "25 linhas na pág. 1; totalRecords=10725",
-      "segundos": 3.8
+      "total_registros": 10726,
+      "detalhe": "25 linhas na pág. 1; totalRecords=10726",
+      "segundos": 2.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -740,9 +744,9 @@
       "url": "https://btgpactualdigital.openbanking.btgpactual.com/open-banking/opendata-investments/v1/funds",
       "ok": true,
       "linhas_pag1": 25,
-      "total_registros": 10725,
-      "detalhe": "25 linhas na pág. 1; totalRecords=10725",
-      "segundos": 5.4
+      "total_registros": 10726,
+      "detalhe": "25 linhas na pág. 1; totalRecords=10726",
+      "segundos": 3.1
     },
     {
       "grupo": "OPEN FINANCE",
@@ -754,7 +758,7 @@
       "linhas_pag1": 25,
       "total_registros": 172,
       "detalhe": "25 linhas na pág. 1; totalRecords=172",
-      "segundos": 1.0
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -766,7 +770,7 @@
       "linhas_pag1": 0,
       "total_registros": 1,
       "detalhe": "0 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.0
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -776,9 +780,9 @@
       "url": "https://api.itau/open-banking/opendata-investments/v1/funds",
       "ok": true,
       "linhas_pag1": 100,
-      "total_registros": 1805,
-      "detalhe": "100 linhas na pág. 1; totalRecords=1805",
-      "segundos": 1.3
+      "total_registros": 1804,
+      "detalhe": "100 linhas na pág. 1; totalRecords=1804",
+      "segundos": 1.4
     },
     {
       "grupo": "OPEN FINANCE",
@@ -790,7 +794,7 @@
       "linhas_pag1": 4,
       "total_registros": 4,
       "detalhe": "4 linhas na pág. 1; totalRecords=4",
-      "segundos": 1.1
+      "segundos": 1.2
     },
     {
       "grupo": "OPEN FINANCE",
@@ -802,7 +806,7 @@
       "linhas_pag1": 0,
       "total_registros": 1,
       "detalhe": "0 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.2
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -814,7 +818,7 @@
       "linhas_pag1": 25,
       "total_registros": 590,
       "detalhe": "25 linhas na pág. 1; totalRecords=590",
-      "segundos": 1.1
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -826,7 +830,7 @@
       "linhas_pag1": 18,
       "total_registros": 18,
       "detalhe": "18 linhas na pág. 1; totalRecords=18",
-      "segundos": 1.2
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -838,7 +842,7 @@
       "linhas_pag1": 480,
       "total_registros": 1,
       "detalhe": "480 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.0
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -850,7 +854,7 @@
       "linhas_pag1": 150,
       "total_registros": 150,
       "detalhe": "150 linhas na pág. 1; totalRecords=150",
-      "segundos": 1.0
+      "segundos": 0.7
     },
     {
       "grupo": "OPEN FINANCE",
@@ -862,7 +866,7 @@
       "linhas_pag1": 13,
       "total_registros": 13,
       "detalhe": "13 linhas na pág. 1; totalRecords=13",
-      "segundos": 1.0
+      "segundos": 1.1
     },
     {
       "grupo": "OPEN FINANCE",
@@ -886,7 +890,7 @@
       "linhas_pag1": 12,
       "total_registros": 12,
       "detalhe": "12 linhas na pág. 1; totalRecords=12",
-      "segundos": 0.7
+      "segundos": 0.6
     },
     {
       "grupo": "OPEN FINANCE",
@@ -898,7 +902,7 @@
       "linhas_pag1": 25,
       "total_registros": 25,
       "detalhe": "25 linhas na pág. 1; totalRecords=25",
-      "segundos": 0.6
+      "segundos": 0.7
     },
     {
       "grupo": "OPEN FINANCE",
@@ -910,7 +914,7 @@
       "linhas_pag1": 25,
       "total_registros": 597,
       "detalhe": "25 linhas na pág. 1; totalRecords=597",
-      "segundos": 0.8
+      "segundos": 1.3
     },
     {
       "grupo": "OPEN FINANCE",
@@ -922,7 +926,7 @@
       "linhas_pag1": 22,
       "total_registros": 205,
       "detalhe": "22 linhas na pág. 1; totalRecords=205",
-      "segundos": 1.2
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -946,7 +950,7 @@
       "linhas_pag1": 1,
       "total_registros": 6,
       "detalhe": "1 linhas na pág. 1; totalRecords=6",
-      "segundos": 1.0
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -956,8 +960,8 @@
       "url": "https://api.openbanking.bancointer.com.br/open-banking/opendata-investments/v1/credit-fixed-incomes",
       "ok": true,
       "linhas_pag1": 25,
-      "total_registros": 754,
-      "detalhe": "25 linhas na pág. 1; totalRecords=754",
+      "total_registros": 752,
+      "detalhe": "25 linhas na pág. 1; totalRecords=752",
       "segundos": 0.8
     },
     {
@@ -970,7 +974,7 @@
       "linhas_pag1": 10,
       "total_registros": 10,
       "detalhe": "10 linhas na pág. 1; totalRecords=10",
-      "segundos": 0.7
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -982,7 +986,7 @@
       "linhas_pag1": 6,
       "total_registros": 6,
       "detalhe": "6 linhas na pág. 1; totalRecords=6",
-      "segundos": 0.7
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -994,7 +998,7 @@
       "linhas_pag1": 11,
       "total_registros": 11,
       "detalhe": "11 linhas na pág. 1; totalRecords=11",
-      "segundos": 1.1
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1006,7 +1010,7 @@
       "linhas_pag1": 4,
       "total_registros": 4,
       "detalhe": "4 linhas na pág. 1; totalRecords=4",
-      "segundos": 1.1
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1018,7 +1022,7 @@
       "linhas_pag1": 11,
       "total_registros": 11,
       "detalhe": "11 linhas na pág. 1; totalRecords=11",
-      "segundos": 1.0
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1030,7 +1034,7 @@
       "linhas_pag1": 3,
       "total_registros": 3,
       "detalhe": "3 linhas na pág. 1; totalRecords=3",
-      "segundos": 1.0
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1042,7 +1046,7 @@
       "linhas_pag1": 3,
       "total_registros": 3,
       "detalhe": "3 linhas na pág. 1; totalRecords=3",
-      "segundos": 0.8
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1054,7 +1058,7 @@
       "linhas_pag1": 3,
       "total_registros": 3,
       "detalhe": "3 linhas na pág. 1; totalRecords=3",
-      "segundos": 0.9
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1066,7 +1070,7 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 1.2
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1078,7 +1082,7 @@
       "linhas_pag1": 0,
       "total_registros": 0,
       "detalhe": "0 linhas na pág. 1; totalRecords=0",
-      "segundos": 1.4
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1090,7 +1094,7 @@
       "linhas_pag1": 9,
       "total_registros": 9,
       "detalhe": "9 linhas na pág. 1; totalRecords=9",
-      "segundos": 1.5
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1102,7 +1106,7 @@
       "linhas_pag1": 0,
       "total_registros": 0,
       "detalhe": "0 linhas na pág. 1; totalRecords=0",
-      "segundos": 1.5
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1114,7 +1118,7 @@
       "linhas_pag1": 7,
       "total_registros": 7,
       "detalhe": "7 linhas na pág. 1; totalRecords=7",
-      "segundos": 1.7
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1126,7 +1130,7 @@
       "linhas_pag1": 3,
       "total_registros": 1,
       "detalhe": "3 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.5
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1138,7 +1142,7 @@
       "linhas_pag1": 5,
       "total_registros": 5,
       "detalhe": "5 linhas na pág. 1; totalRecords=5",
-      "segundos": 1.9
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1150,7 +1154,7 @@
       "linhas_pag1": 5,
       "total_registros": 5,
       "detalhe": "5 linhas na pág. 1; totalRecords=5",
-      "segundos": 1.5
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1162,7 +1166,7 @@
       "linhas_pag1": 6,
       "total_registros": 6,
       "detalhe": "6 linhas na pág. 1; totalRecords=6",
-      "segundos": 1.5
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1174,7 +1178,7 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 2.5
+      "segundos": 1.2
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1198,7 +1202,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 2.2
+      "segundos": 1.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1210,7 +1214,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.0
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1222,7 +1226,7 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 0.8
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1234,7 +1238,7 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 1.8
+      "segundos": 2.1
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1246,7 +1250,7 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 1.3
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1258,7 +1262,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 0.9
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1270,7 +1274,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 0.8
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1282,7 +1286,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 0.8
+      "segundos": 1.1
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1306,7 +1310,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 0.6
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1318,7 +1322,7 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 0.8
+      "segundos": 1.3
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1330,7 +1334,7 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 0.8
+      "segundos": 1.3
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1342,7 +1346,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 0.6
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1366,7 +1370,7 @@
       "linhas_pag1": 5,
       "total_registros": 5,
       "detalhe": "5 linhas na pág. 1; totalRecords=5",
-      "segundos": 1.3
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1402,7 +1406,7 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 0.9
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1426,7 +1430,7 @@
       "linhas_pag1": 0,
       "total_registros": 0,
       "detalhe": "0 linhas na pág. 1; totalRecords=0",
-      "segundos": 1.0
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1450,7 +1454,7 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 2.0
+      "segundos": 1.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1462,7 +1466,7 @@
       "linhas_pag1": 4,
       "total_registros": 4,
       "detalhe": "4 linhas na pág. 1; totalRecords=4",
-      "segundos": 0.8
+      "segundos": 0.7
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1486,7 +1490,7 @@
       "linhas_pag1": 0,
       "total_registros": 0,
       "detalhe": "0 linhas na pág. 1; totalRecords=0",
-      "segundos": 0.9
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1498,7 +1502,7 @@
       "linhas_pag1": 0,
       "total_registros": 0,
       "detalhe": "0 linhas na pág. 1; totalRecords=0",
-      "segundos": 0.9
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1510,7 +1514,7 @@
       "linhas_pag1": 0,
       "total_registros": 0,
       "detalhe": "0 linhas na pág. 1; totalRecords=0",
-      "segundos": 0.9
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1522,7 +1526,7 @@
       "linhas_pag1": 2,
       "total_registros": 2,
       "detalhe": "2 linhas na pág. 1; totalRecords=2",
-      "segundos": 0.9
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1534,7 +1538,7 @@
       "linhas_pag1": 3,
       "total_registros": 3,
       "detalhe": "3 linhas na pág. 1; totalRecords=3",
-      "segundos": 0.8
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1546,7 +1550,7 @@
       "linhas_pag1": 3,
       "total_registros": 3,
       "detalhe": "3 linhas na pág. 1; totalRecords=3",
-      "segundos": 0.9
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1558,7 +1562,7 @@
       "linhas_pag1": 8,
       "total_registros": 8,
       "detalhe": "8 linhas na pág. 1; totalRecords=8",
-      "segundos": 0.9
+      "segundos": 1.0
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1570,7 +1574,7 @@
       "linhas_pag1": 0,
       "total_registros": 0,
       "detalhe": "0 linhas na pág. 1; totalRecords=0",
-      "segundos": 0.9
+      "segundos": 1.1
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1618,7 +1622,7 @@
       "linhas_pag1": 2,
       "total_registros": 1,
       "detalhe": "2 linhas na pág. 1; totalRecords=1",
-      "segundos": 1.4
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1630,7 +1634,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 0.9
+      "segundos": 0.7
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1642,7 +1646,7 @@
       "linhas_pag1": 5,
       "total_registros": 5,
       "detalhe": "5 linhas na pág. 1; totalRecords=5",
-      "segundos": 1.6
+      "segundos": 0.8
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1654,7 +1658,7 @@
       "linhas_pag1": 0,
       "total_registros": 0,
       "detalhe": "0 linhas na pág. 1; totalRecords=0",
-      "segundos": 0.8
+      "segundos": 1.7
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1678,7 +1682,7 @@
       "linhas_pag1": 1,
       "total_registros": 1,
       "detalhe": "1 linhas na pág. 1; totalRecords=1",
-      "segundos": 0.8
+      "segundos": 0.7
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1690,7 +1694,7 @@
       "linhas_pag1": 0,
       "total_registros": 0,
       "detalhe": "0 linhas na pág. 1; totalRecords=0",
-      "segundos": 0.8
+      "segundos": 0.9
     },
     {
       "grupo": "OPEN FINANCE",
@@ -1720,7 +1724,7 @@
       "detalhe": "CSV de preços e taxas (Tesouro Transparente)",
       "data_mais_recente": "2026-12-16T10:21:15.596647",
       "aviso": null,
-      "segundos": 0.5
+      "segundos": 0.4
     },
     {
       "grupo": "CANDIDATA",
@@ -1729,7 +1733,7 @@
       "detalhe": "153 bancos e 702 sociedades em funcionamento (atualização diária)",
       "data_mais_recente": null,
       "aviso": null,
-      "segundos": 1.0
+      "segundos": 0.8
     },
     {
       "grupo": "CANDIDATA",
@@ -1738,7 +1742,7 @@
       "detalhe": "cadastro de instituições: CNPJ, segmento, conglomerado",
       "data_mais_recente": "202609",
       "aviso": null,
-      "segundos": 3.9
+      "segundos": 8.9
     },
     {
       "grupo": "CANDIDATA",
@@ -1747,7 +1751,7 @@
       "detalhe": "saldo de depósitos a prazo por instituição (relatório Passivo)",
       "data_mais_recente": "202609",
       "aviso": null,
-      "segundos": 0.3
+      "segundos": 1.0
     },
     {
       "grupo": "CANDIDATA",
@@ -1756,7 +1760,7 @@
       "detalhe": "página de associadas responde",
       "data_mais_recente": null,
       "aviso": "a lista é um painel do Power BI embutido (app.powerbi.com), sem dado aberto; o universo do CDB vem da lista do BCB",
-      "segundos": 0.6
+      "segundos": 0.5
     },
     {
       "grupo": "CANDIDATA",
@@ -1765,7 +1769,16 @@
       "detalhe": "10 ofertas em destaque, sem login",
       "data_mais_recente": null,
       "aviso": "só os destaques (a lista completa fica no portal, com login)",
-      "segundos": 0.3
+      "segundos": 0.5
+    },
+    {
+      "grupo": "CANDIDATA",
+      "fonte": "Vitrines dos emissores",
+      "ok": true,
+      "detalhe": "6 de 9 vitrines com taxa de CDB",
+      "data_mais_recente": null,
+      "aviso": "sem taxa hoje: Banco Guanabara, Banco BMG, Banco BV",
+      "segundos": 14.1
     }
   ]
 }

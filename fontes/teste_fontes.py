@@ -9,8 +9,9 @@ Dois grupos:
                 descobertos no diretório de participantes. Sem login e sem consentimento:
                 são dados abertos regulados. Uma requisição por endpoint.
   CANDIDATAS    demais fontes: CDI (BCB/SGS), Tesouro Direto, instituições em funcionamento
-                (BCB), cadastro e depósitos a prazo do IF.data (BCB), lista do FGC e a
-                prateleira pública da Nova Futura (destaques de renda fixa).
+                (BCB), cadastro e depósitos a prazo do IF.data (BCB), lista do FGC, a
+                prateleira pública da Nova Futura (destaques de renda fixa) e as vitrines
+                dos emissores (fontes/vitrines_emissores.csv).
 """
 import json
 import time
@@ -167,6 +168,36 @@ def novafutura_destaques():
     return f"{linhas} ofertas em destaque, sem login", None, aviso
 
 
+def vitrines_emissores():
+    """Vitrines dos emissores (passo 4): quantas da lista conferida mostram taxa de CDB hoje."""
+    import csv
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from coleta.texto import taxas_perto_de_cdb, visivel
+    with Path(__file__).with_name("vitrines_emissores.csv").open(encoding="utf-8") as f:
+        lista = list(csv.DictReader(f))
+    sem_taxa, falhas = [], []
+    for x in lista:  # uma por vez, com pausa
+        try:
+            r = get(x["url"])
+            r.raise_for_status()
+            if "charset" not in r.headers.get("content-type", "").lower():
+                r.encoding = r.apparent_encoding
+            if not taxas_perto_de_cdb(visivel(r.text)):
+                sem_taxa.append(x["emissor"])
+        except requests.HTTPError as e:
+            falhas.append(f"{x['emissor']} (HTTP {e.response.status_code})")
+        except requests.RequestException as e:
+            falhas.append(f"{x['emissor']} ({type(e).__name__})")
+        time.sleep(1)
+    ok = len(lista) - len(sem_taxa) - len(falhas)
+    if not ok:
+        raise RuntimeError("nenhuma vitrine mostrou taxa de CDB")
+    avisos = ([f"sem taxa hoje: {', '.join(sem_taxa)}"] if sem_taxa else []) + (
+        [f"não responderam: {', '.join(falhas)}"] if falhas else [])
+    return f"{ok} de {len(lista)} vitrines com taxa de CDB", None, "; ".join(avisos) or None
+
+
 CANDIDATAS = [
     ("CDI diário (BCB SGS)", cdi),
     ("Tesouro Direto (taxas)", tesouro),
@@ -175,6 +206,7 @@ CANDIDATAS = [
     ("IF.data depósitos a prazo (BCB)", ifdata_deposito_prazo),
     ("FGC associadas", fgc),
     ("Nova Futura, destaques de renda fixa", novafutura_destaques),
+    ("Vitrines dos emissores", vitrines_emissores),
 ]
 
 

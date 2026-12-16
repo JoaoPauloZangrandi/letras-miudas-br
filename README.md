@@ -163,40 +163,66 @@ emissor. Essas são as fontes primárias da oferta.
   exceção é a **Nova Futura**: a página de renda fixa mostra 10 ofertas em destaque sem login, e a
   lista completa (mais de 200 produtos) fica no portal. É a primeira fonte de
   `coleta/prateleiras.py`, com emissor, taxa, vencimento (mês e ano), aplicação mínima e FGC.
-- **Open Finance com falha:** o certificado do servidor do Mercantil venceu em 12/12/2026, e a
-  Midway bloqueia no firewall (HTTP 403). Nenhum dos dois foi contornado.
+- **Vitrines dos emissores:** `fontes/varre_sites_emissores.py` lê o site de cada emissor de N
+  (a página inicial e até 4 páginas de CDB, renda fixa ou investimentos), respeitando o
+  robots.txt, e classifica o que achou (`fontes/sites_emissores.csv`). As páginas que mostram
+  taxa de CDB foram conferidas à mão e entraram em `fontes/vitrines_emissores.csv`: são 9 (DM,
+  Neon, Guanabara, Caruana, Digio, Mérito, BMG, BV e Bari), coletadas por `coleta/prateleiras.py`.
+  Elas já mostram letras miúdas que o Open Finance não tem, por exemplo:
+  - DM: 120% do CDI, mas por 181 dias (IR de 20%) e com teto de R$ 10 mil;
+  - Neon: 150% do CDI em 2 meses, só para novos clientes;
+  - BV: 110% do CDI só nos primeiros 6 meses.
+
+  O leitor das vitrines é genérico: fica a taxa cujo produto mais próximo no texto é o CDB, e o
+  prazo, o mínimo, o teto e as condições só são lidos quando estão colados na taxa. O trecho
+  original vai junto (`linha_json`) para conferir. Os sites dos grandes bancos e das corretoras
+  não mostram taxa sem login (Inter: só um simulador com 100% do CDI).
+- **Bloqueio por excesso de acesso:** BV, Guanabara e BMG passaram a responder HTTP 403 depois de
+  várias leituras no mesmo dia (duas varreduras, a coleta e o teste). Não foi contornado. A
+  coleta normal é uma por dia.
+- **Open Finance com falha:** a Midway bloqueia no firewall (HTTP 403), sem contorno. O Mercantil,
+  com o certificado do servidor vencido desde 12/12/2026, voltou a responder em 16/12.
 
 **Classificação das lacunas.** `cobertura/lacunas_cdb.csv` é mantido à mão. Para cada emissor sem
 CDB no Open Finance, traz a classe, a URL da evidência, o que a página mostra e a data. O relatório
 de cobertura lê o arquivo e avisa quando uma classificação vence (o emissor passou a aparecer).
 
+Das 68 sem CDB no Open Finance, 3 já têm oferta do dia coletada: Valor SCFI (Nova Futura),
+Digio e Mérito (vitrines próprias). O Digio estava como indício de não vender CDB ao varejo, e o
+site dele mostra o contrário. As outras 65 (situação em 16/12/2026, com o Open Finance do dia):
+
 | Classe | Emissores | R$ bi | O que quer dizer | Exemplos |
 |---|---|---|---|---|
 | `sem_oferta_varejo` | 11 | 55,4 | o próprio site declara que não atende pessoa física | J.P. Morgan, Bank of America, HSBC, Deutsche, Scotiabank, Morgan Stanley |
-| `grupo_sem_cdb_no_varejo` | 5 | 9,7 | indício: o grupo publica a prateleira completa no OF, sem CDB deste emissor | Banco Nacional, BESA, Sistema e Pan Financeira (BTG); Digio (Bradesco) |
+| `grupo_sem_cdb_no_varejo` | 5 | 9,7 | indício: o grupo publica a prateleira completa no OF, sem CDB deste emissor | Banco Nacional, BESA, Sistema e Pan Financeira (BTG); Mercantil de Investimentos |
 | `so_lca_lci_no_varejo` | 7 | 16,7 | indício: no varejo aparece só com LCA/LCI | Sicredi, Sicoob, BRDE, John Deere |
-| `varejo_canal_proprio` | 8 | 37,8 | vende CDB à pessoa física no canal próprio, sem taxa pública | Banestes, Banpará, Banese, Santinvest, HS Financeira |
-| `indeterminado` | 36 | 46,9 | ainda sem evidência (site fora do ar, certificado inválido, sem produto de investimento à vista) | Inbursa, BNP Paribas, Banco da Amazônia, MUFG, bancos de montadora |
-| `varejo_via_distribuidor` | 1 | 0,01 | oferta pública num distribuidor: hoje coberta pela oferta do dia | Valor SCFI (Nova Futura) |
+| `varejo_canal_proprio` | 7 | 37,8 | vende CDB à pessoa física no canal próprio, sem taxa pública | Banestes, Banpará, Banese, Santinvest, HS Financeira |
+| `indeterminado` | 35 | 46,8 | ainda sem evidência (site fora do ar, certificado inválido, sem produto de investimento à vista) | Inbursa, BNP Paribas, Banco da Amazônia, MUFG, bancos de montadora |
 
 **Resultado:**
 
 | | Emissores | Saldo de depósito a prazo |
 |---|---|---|
 | N: captam depósito a prazo | 181 | R$ 3.961,1 bi |
-| Mapeados: CDB no Open Finance (113) ou numa oferta do dia coletada (1) | 114 de 181 (63%) | 95,8% |
+| Mapeados: CDB no Open Finance (113) ou numa oferta do dia coletada (3) | 116 de 181 (64%) | 95,8% |
 | N de varejo: N sem as 23 que declaram, ou têm indício, que não vendem CDB à pessoa física | 158 | R$ 3.879,3 bi |
-| **Mapeados no varejo** | **114 de 158 (72%)** | **97,8%** |
+| **Mapeados no varejo** | **116 de 158 (73%)** | **97,8%** |
+
+Ofertas do dia coletadas em 16/12/2026: 46, de 17 emissores (10 da Nova Futura e 36 das 9
+vitrines; Caruana e Guanabara aparecem nas duas).
 
 "Mapeado" ainda quer dizer só que há pelo menos um CDB visível do emissor. A oferta do dia
-completa, com vencimento, mínimo e taxa de hoje, está nas prateleiras das corretoras, e quase
-todas exigem login.
+completa de cada distribuidor está nas prateleiras das corretoras, e quase todas exigem login.
 
 **O que falta para 100%:**
-- as prateleiras completas das corretoras e dos bancos, na camada com login (contas do usuário);
-- os 8 emissores que vendem CDB só no canal próprio, sem taxa pública: exigem conta no banco;
-- os 36 indeterminados: as prateleiras com login mostram emissores de terceiros e devem resolver
-  parte deles.
+- as prateleiras completas das corretoras e dos bancos, na camada com login. Criar conta exige
+  CPF, senha, código e selfie, então quem abre as contas é o usuário; o Open Finance indica as
+  prateleiras com mais emissores: Itaú (126 CNPJs de emissor), BTG (53), Inter (23) e Ágora (13);
+- os 7 emissores que vendem CDB só no canal próprio, sem taxa pública: exigem conta no banco;
+- os 35 indeterminados: as prateleiras com login mostram emissores de terceiros e devem resolver
+  parte deles;
+- os sites que só mostram conteúdo com JavaScript (ver `fontes/sites_emissores.csv`): abrir no
+  navegador e ver se há taxa pública.
 
 ## Cobertura do coletor do Open Finance (15/12/2026)
 
@@ -256,21 +282,22 @@ Outras lacunas:
 
 ## Resultado do teste de fontes (16/12/2026)
 
-**Open Finance (dados abertos): 137 de 140 endpoints responderam** nas 5 famílias. O diretório
-público (`data.directory.openbankingbrasil.org.br/participants`) lista 104 organizações.
+**Open Finance (dados abertos): 139 de 140 endpoints responderam** nas 5 famílias (teste das
+19h09). O diretório público (`data.directory.openbankingbrasil.org.br/participants`) lista 104
+organizações.
 
 | Família | OK |
 |---|---|
-| Renda fixa bancária | 42/44 |
-| Fundos | 30/31 |
+| Renda fixa bancária | 43/44 |
+| Fundos | 31/31 |
 | Crédito privado | 20/20 |
 | Tesouro | 21/21 |
 | Renda variável | 24/24 |
 
-As falhas foram do Mercantil (certificado vencido, 2 famílias) e da Midway (HTTP 403). O Banco do
-Nordeste, que falhou em 15/12 com erro 500, voltou a responder.
+Só a Midway falhou (HTTP 403). O Mercantil, que de manhã ainda falhava com o certificado vencido,
+voltou a responder. O Banco do Nordeste, que falhou em 15/12 com erro 500, também voltou.
 
-**Demais fontes: 7 de 7 OK.**
+**Demais fontes: 8 de 8 OK.**
 
 | Fonte | Uso | Frescor no teste |
 |---|---|---|
@@ -281,6 +308,7 @@ Nordeste, que falhou em 15/12 com erro 500, voltou a responder.
 | BCB IF.data, depósitos a prazo (relatório Passivo) | quem capta a prazo e quanto | trimestre 2026-09 |
 | FGC, associadas | — | a lista é um painel do Power BI, sem dado aberto; não é usada |
 | Nova Futura, página de renda fixa | ofertas do dia, sem login (só os destaques) | 16/12/2026: 10 ofertas |
+| Vitrines dos emissores (`fontes/vitrines_emissores.csv`) | ofertas do dia no site do próprio emissor | 16/12/2026: 6 de 9 com taxa; BV, Guanabara e BMG responderam 403 depois de várias leituras no dia |
 
 A API do IF.data é lenta às vezes: no teste de 16/12, o cadastro levou 5 minutos para responder.
 
@@ -299,6 +327,7 @@ uv run python -m coleta.openfinance                      # coleta do dia, todas 
 uv run python -m coleta.openfinance --familias bank-fixed-incomes   # só renda fixa bancária (CDB)
 uv run python -m coleta.openfinance --sem-baixar         # recarrega a base do bruto do dia, sem rede
 uv run python -m coleta.bcb                              # universo do BCB: instituições + IF.data
-uv run python -m coleta.prateleiras                      # ofertas do dia nas prateleiras públicas
+uv run python -m coleta.prateleiras                      # ofertas do dia: prateleiras e vitrines públicas
+uv run python -m fontes.varre_sites_emissores            # varre os sites dos emissores (descoberta, ~1 h)
 uv run python -m relatorios.cobertura_cdb                # cobertura dos CDBs ("X de N") + CSVs
 ```

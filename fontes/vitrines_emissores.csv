@@ -1,0 +1,10 @@
+cnpj8,emissor,url,conferido_em,observacao
+91669747,DM Financeira,https://www.vocedm.com.br/portal/cdb-dm/,2026-12-16,"lista de CDBs com prazo de resgate, mínimo e máximo por oferta"
+11285104,Neon Financeira,https://produtos.neon.com.br/investimentos/cdb,2026-12-16,"CDBs por prazo, inclusive promoção só para novos clientes"
+31880826,Banco Guanabara,https://bancoguanabara.com.br/conheca-nossos-investimentos/,2026-12-16,"tabela de CDBs com taxa, prazo, liquidez e mínimo"
+09313766,Caruana,https://caruanafinanceira.com.br/,2026-12-16,"página inicial anuncia o CDB Caruana com taxa máxima (até X% do CDI)"
+27098060,Banco Digio,https://www.digio.com.br/cdb,2026-12-16,"página do CDB do Digio"
+57771416,Mérito,https://merito.inc/aplicativo,2026-12-16,"lista de títulos de renda fixa do app, com CDBs"
+61186680,Banco BMG,https://www.bancobmg.com.br/investimentos/,2026-12-16,"taxa do CDB Super Poup usada na simulação da página"
+59588111,Banco BV,https://www.bv.com.br/conta/investimentos,2026-12-16,"CDB do BV com liquidez diária; a página não diz o CNPJ (o grupo tem dois emissores de CDB; atribuído ao Banco Votorantim)"
+00556603,Banco Bari,https://bancobari.com.br/investimentos-renda-fixa,2026-12-16,"tabela de renda fixa com CDB e LCI; só fica a taxa cujo produto mais próximo é o CDB"

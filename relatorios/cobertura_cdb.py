@@ -95,7 +95,7 @@ CLASSES = {
     "sem_oferta_varejo": ("o próprio site declara que não atende pessoa física (atacado)", False),
     "grupo_sem_cdb_no_varejo": ("indício: o grupo publica a prateleira completa no OF, sem CDB deste emissor", False),
     "so_lca_lci_no_varejo": ("indício: no varejo aparece só com LCA/LCI, não com CDB", False),
-    "varejo_canal_proprio": ("vende CDB à pessoa física no canal próprio, sem taxa pública", True),
+    "varejo_canal_proprio": ("vende CDB à pessoa física no canal próprio (as que seguem lacuna: sem taxa pública)", True),
     "varejo_via_distribuidor": ("tem oferta pública de CDB num distribuidor", True),
     "indeterminado": ("sem evidência ainda (ver evidência no CSV)", True),
 }
@@ -186,10 +186,13 @@ def ofertas_do_dia(con, indice, universo):
     if not con.execute("SELECT 1 FROM information_schema.tables WHERE table_name = 'ofertas'").fetchone():
         return None, {}, []
     dia = con.execute("SELECT max(data_coleta) FROM ofertas").fetchone()[0]
+    tem_cnpj = con.execute("""SELECT 1 FROM information_schema.columns
+                              WHERE table_name = 'ofertas' AND column_name = 'emissor_cnpj8'""").fetchone()
     por_emissor, sem_par = defaultdict(lambda: [0, set()]), []
-    for nome, fonte in con.execute("""SELECT emissor_nome, distribuidor FROM ofertas
-                                      WHERE data_coleta = ? AND tipo = 'CDB'""", [dia]).fetchall():
-        c = resolve_oferta(nome, indice, universo)
+    for nome, fonte, cnpj in con.execute(f"""SELECT emissor_nome, distribuidor, {'emissor_cnpj8' if tem_cnpj else 'NULL'}
+                                             FROM ofertas WHERE data_coleta = ? AND tipo = 'CDB'""", [dia]).fetchall():
+        # a vitrine do emissor já traz o CNPJ; a prateleira do distribuidor só traz o nome
+        c = cnpj if cnpj in universo else resolve_oferta(nome, indice, universo)
         if c:
             por_emissor[c][0] += 1
             por_emissor[c][1].add(fonte)
@@ -384,8 +387,8 @@ def resumo(linhas, auditoria, extra):
     if extra["dia_ofertas"]:
         com_oferta = [x for x in linhas if x["ofertas_dia"]]
         sem_par = extra["ofertas_sem_par"]
-        print(f"  ofertas do dia ({extra['dia_ofertas']}, prateleiras públicas): {extra['ofertas_cdb']} CDBs de "
-              f"{len(com_oferta)} emissores reconhecidos"
+        print(f"  ofertas do dia ({extra['dia_ofertas']}, prateleiras e vitrines públicas): {extra['ofertas_cdb']} "
+              f"ofertas de CDB de {len(com_oferta)} emissores reconhecidos"
               + (f"; sem par no universo: {', '.join(sem_par)}" if sem_par else "; todos os nomes reconhecidos"))
     print(f"  MAPEADOS (CDB no Open Finance ou numa oferta do dia): {len(mapeados)} de {len(ativos)}; "
           f"pelo saldo {saldo(mapeados) / saldo(ativos):.1%}")
