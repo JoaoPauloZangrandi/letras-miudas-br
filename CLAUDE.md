@@ -16,9 +16,11 @@
   - nada de burlar CAPTCHA, 2FA ou antirrobô, nem criar conta com dado falso;
   - só leitura de prateleira: nenhuma aplicação, resgate ou operação.
   Esgotar antes as fontes públicas (página aberta, API aberta, dado regulatório).
-- **Ler os termos de uso e o robots.txt de uma fonte nova antes de coletar.** Agregadores cujos
-  termos proíbem coleta ou uso para comparador (Yubb, Meelion; conferido em 16/12/2026) não são
-  fonte.
+- **Só fonte primária (decisão do usuário, 16/12/2026):** o próprio emissor, o distribuidor onde
+  o CDB é vendido (prateleira da corretora ou do banco) e o dado regulatório. Agregadores e
+  comparadores (Yubb, Meelion, TradeMap, AUVP e afins) não são fonte, nem para consulta: o
+  projeto não pode depender de terceiros.
+- Ler os termos de uso e o robots.txt de uma fonte nova antes de coletar.
 - Dados em `dados/` (fora do git): bruto diário em `raw/AAAA-MM-DD/` e base `letras.duckdb`.
 - Stack: Python + uv + requests + truststore + DuckDB (o pytest entra com o motor de taxa
   efetiva). Evitar dependência nova sem necessidade.

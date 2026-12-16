@@ -134,15 +134,29 @@ Dois casos chamam atenção:
 
 ## Lacunas do CDB fora do Open Finance (Passo 4, 16/12/2026)
 
+**Não existe base oficial aberta com todos os CDBs** (conferido nas normas em 16/12/2026):
+- todo CDB é registrado, com todas as condições, numa registradora autorizada pelo BCB, como a B3
+  (Resolução CMN nº 4.593/2017, art. 3º). Mas esse registro não é público: a B3 divulga só totais
+  por tipo de instrumento;
+- o CDB não é valor mobiliário (Lei nº 6.385/1976, art. 2º, § 1º, II), então a CVM não registra
+  a oferta e não tem dado de CDB;
+- o BCB publica o saldo de depósito a prazo de cada instituição (IF.data, trimestral) e uma taxa
+  média mensal do mercado inteiro, não a taxa por emissor;
+- o único canal regulatório aberto com a oferta por emissor é o Open Finance, que este projeto já
+  coleta. Ele é obrigatório só para os segmentos S1 e S2 (Resolução Conjunta nº 1/2020) e traz o
+  praticado do mês anterior.
+
+Além disso, o registro guarda o CDB já vendido. **A oferta do dia só existe onde o CDB é vendido:**
+no app do emissor e na prateleira de cada distribuidor, cada um com a sua taxa para o mesmo
+emissor. Essas são as fontes primárias da oferta.
+
 **Onde mais procurar CDB por emissor, sem login.** Fontes públicas checadas:
 - **B3:** os arquivos públicos de estoque e de registro trazem o CDB só agregado por tipo de
   instrumento, sem emissor. O cadastro de instrumentos, com um registro por título, emissor e
   taxa, cobre LF, CRA, CRI, debênture e COE, mas não CDB.
-- **Agregadores:** Yubb e Meelion têm boa parte do que falta (a Meelion mostra cerca de 800 CDBs
-  do dia, de 24 distribuidores). Mas os termos de uso dos dois proíbem a coleta automática ou o uso
-  dos dados para alimentar comparador, ranking ou agregador. **Não são usados.** TradeMap e AUVP
-  Analítica também agregam e também não são usados; a TradeMap diz que usa os dados do Open
-  Finance, que este projeto já coleta.
+- **Agregadores** (Yubb, Meelion, TradeMap, AUVP Analítica e afins): **não são fonte, por
+  princípio.** O projeto só usa dado de primeira mão (emissor, distribuidor e regulador), para não
+  depender de terceiros. Os termos de uso de Yubb e Meelion, aliás, proíbem a coleta.
 - **Prateleiras das corretoras:** quase todas exigem login. Genial, Rico, C6 e Paraná Banco têm
   páginas de marketing sem lista de ofertas. A Órama redireciona para o BTG e a Toro, para a
   Santander Corretora. Os endereços de renda fixa de Guide, XP, Ágora e Agibank deram 404. A
