@@ -10,6 +10,9 @@ por pouco tempo, carência e limite do FGC.
 Projeto pessoal, para virar público depois. Restrições: **custo zero** e **nada que exija login**.
 **Foco: o mapeamento completo; a interface é secundária.**
 
+**Foco atual (desde 16/12/2026): só CDB, até cobrir 100% desse universo.** Fundos, LCI/LCA,
+crédito privado e Tesouro ficam para depois. O que o Passo 2 já coletou continua na base.
+
 ## Como funciona
 1. **Praticado:** os dados abertos do Open Finance mostram o que cada instituição oferece e
    praticou no mês anterior. Para renda fixa bancária: taxa mínima, máxima e 4 faixas, valor
@@ -19,19 +22,111 @@ Projeto pessoal, para virar público depois. Restrições: **custo zero** e **na
 3. **Motor:** recebe a oferta e o seu perfil e devolve o % do CDI líquido e as pegadinhas.
 4. **Página:** ranking e calculadora.
 
-## Roteiro (ordem revista em 15/12/2026: cobertura antes de interface)
+## Roteiro (revisto em 16/12/2026: cobertura antes de interface, só CDB)
 0. ✅ Teste das fontes (`fontes/teste_fontes.py`)
 1. ✅ Coletor do Open Finance, renda fixa bancária (`coleta/openfinance.py`)
 2. ✅ Demais famílias de investimento do Open Finance: fundos (produtos) e tabelas de taxas de
-   crédito privado, Tesouro e renda variável
-3. Universo de instituições (BCB IF.data, FGC, CVM: corretoras, DTVMs, securitizadoras) e
-   cobertura "X de N"
-4. Fora do Open Finance: promoções com as letras miúdas e prateleiras públicas (ex.: terceiros
-   da XP; CRI/CRA/debêntures pela CVM)
-5. Relatório "anunciado × praticado"
+   crédito privado, Tesouro e renda variável. Coletadas, mas fora do foco atual
+3. ✅ Universo dos emissores de CDB e cobertura "X de N" (`coleta/bcb.py`,
+   `relatorios/cobertura_cdb.py`)
+4. Fechar as lacunas do CDB fora do Open Finance: canais próprios dos emissores (apps e sites),
+   prateleiras públicas de corretoras (ex.: terceiros da XP) e promoções com as letras miúdas
+5. Relatório "anunciado × praticado" (CDB)
 6. Motor de taxa efetiva, com testes
 7. Página mínima: ranking e calculadora
 8. Rodada diária automática
+
+Depois de 100% dos CDBs: os outros produtos.
+
+## Universo dos CDBs (16/12/2026)
+
+**Quem pode emitir CDB:** a Resolução CMN nº 5.005/2022, art. 1º, § 1º, autoriza bancos
+múltiplos, comerciais, de investimento e de desenvolvimento, caixas econômicas e financeiras
+(SCFI). As cooperativas captam a prazo só por RDB (art. 2º) e ficam fora. O texto foi conferido
+na API de normativos do BCB.
+
+**Fontes:**
+- lista de instituições em funcionamento do BCB, atualizada todo dia;
+- IF.data do trimestre 2026-09, com o saldo de depósito a prazo de cada instituição. O saldo
+  soma CDB e RDB, porque o IF.data não separa os dois.
+
+| | Instituições |
+|---|---|
+| Podem emitir CDB e estão em funcionamento | 249 |
+| Captam depósito a prazo ou têm CDB no Open Finance (N) | 181 |
+| **Com CDB no Open Finance (X)** | **113 de 181 (62%), com 95,8% do saldo de depósito a prazo** |
+
+**Atenção ao que "com CDB no Open Finance" quer dizer.** Basta um CDB do emissor em alguma
+prateleira do Open Finance. Isso não garante que todos os CDBs dele estejam mapeados. As ofertas
+do app do próprio emissor só aparecem quando o conglomerado dele publica renda fixa:
+
+| Canal próprio do emissor | Emissores em N | Com CDB em alguma prateleira |
+|---|---|---|
+| publica renda fixa no Open Finance | 42 | 33 |
+| participa do Open Finance, sem publicar renda fixa (ex.: C6, Agibank, Sofisa, Banestes) | 24 | 14 |
+| fora do Open Finance (ex.: Daycoval, Original, J.P. Morgan) | 115 | 66 |
+
+**Para chegar a 100%, faltam fontes fora do Open Finance para o canal próprio de 139 emissores**
+(24 + 115). É o trabalho do Passo 4.
+
+**Por tipo de instituição:**
+
+| Tipo (CMN 5.005) | Com CDB no OF | Saldo coberto |
+|---|---|---|
+| I banco múltiplo | 67 de 106 | 95,3% |
+| II banco comercial | 5 de 10 | 73,4% |
+| III banco de investimento | 4 de 7 | 89,5% |
+| IV banco de desenvolvimento | 1 de 3 | 68,3% |
+| V caixa econômica | 1 de 1 | 100% |
+| VI financeira (SCFI) | 35 de 54 | 98,9% |
+
+**Por segmento prudencial:**
+
+| Segmento | Com CDB no OF | Saldo coberto |
+|---|---|---|
+| S1 | 9 de 15 | 99,6% |
+| S2 | 12 de 14 | 97,4% |
+| S3 | 32 de 56 | 75,2% |
+| S4 | 55 de 86 | 82,2% |
+| S5 | 5 de 10 | 64,3% |
+
+**As 68 sem CDB no Open Finance** somam R$ 166,5 bi de depósito a prazo:
+
+| Motivo | Emissores | R$ bi | Exemplos |
+|---|---|---|---|
+| fora do Open Finance | 45 | 95,4 | J.P. Morgan, Bank of America, Inbursa, BNP Paribas, HSBC, bancos de montadora (Scania, Mercedes-Benz, Toyota) |
+| o conglomerado participa do OF, mas não publica renda fixa | 10 | 44,7 | Banestes, Banpará, Banese, Banco da Amazônia |
+| aparece só com LCA/LCI | 7 | 16,7 | Banco Cooperativo Sicredi, Banco Sicoob, BRDE |
+| o conglomerado publica renda fixa, mas sem CDB deste emissor | 6 | 9,7 | Banco Nacional, BESA e Sistema (BTG); Mercantil de Investimentos (o endpoint do Mercantil falha) |
+
+A maior parte do saldo "fora do Open Finance" está em bancos estrangeiros de atacado e em bancos
+de montadora. Provavelmente é captação institucional, sem oferta ao varejo, mas isso ainda será
+conferido um a um no Passo 4.
+
+**CNPJ do emissor errado na fonte.** 10.109 linhas de CDB trazem um CNPJ de emissor que não é de
+uma instituição que pode emitir CDB:
+- **XP:** XP, Rico, Clear e os escritórios da XP publicam o CNPJ da XP Corretora no lugar do
+  Banco XP (9.982 linhas).
+- **Inter:** em 14 linhas publica o CNPJ da Inter DTVM no lugar do emissor (Digimais e Neon).
+- **Nubank:** publica o CNPJ da Nu Pagamentos em todos os produtos (9 CDBs) e não informa o
+  emissor real.
+
+Para essas linhas, o relatório procura o emissor pelo nome. A correção só é aceita quando o nome
+aponta para uma única instituição. Foram resolvidas 10.017 linhas, e 92 ficaram sem solução.
+
+Dois casos chamam atenção:
+- **CDB de instituição em liquidação extrajudicial** ainda aparece nos dados do Itaú e, em um
+  caso, da Santander Corretora. São 40 linhas de 5 instituições: Banco Master, Banco Master de
+  Investimento, Banco Pleno (ex-Voiter/Indusval), Will Financeira e Simpala. Todas têm a situação
+  "LE" no cadastro do IF.data.
+- **Banco Modal** aparece como emissor, mas tem situação "I" no IF.data e está fora da lista de
+  instituições em funcionamento.
+
+**Arquivos:**
+- `cobertura/cdb_emissores.csv`: uma linha por instituição do universo, com situação, motivo,
+  distribuidores e canal próprio;
+- `cobertura/cdb_cnpj_nao_reconhecidos.csv`: cada CNPJ declarado fora do universo e como foi
+  resolvido.
 
 ## Cobertura do coletor do Open Finance (15/12/2026)
 
@@ -89,32 +184,34 @@ Outras lacunas:
 - Uma linha usa "Diário" no lugar do valor padrão "DIARIA".
 - O BTG publicou 1 CRI, 1 CRA e 1 debênture na família de renda fixa bancária, que é a errada.
 
-## Resultado do teste de fontes (15/12/2026)
+## Resultado do teste de fontes (16/12/2026)
 
-**Open Finance (dados abertos): 135 de 140 endpoints responderam** nas 5 famílias. O diretório
+**Open Finance (dados abertos): 137 de 140 endpoints responderam** nas 5 famílias. O diretório
 público (`data.directory.openbankingbrasil.org.br/participants`) lista 104 organizações.
 
 | Família | OK |
 |---|---|
-| Renda fixa bancária | 41/44 |
-| Fundos | 29/31 |
+| Renda fixa bancária | 42/44 |
+| Fundos | 30/31 |
 | Crédito privado | 20/20 |
 | Tesouro | 21/21 |
 | Renda variável | 24/24 |
 
-As falhas foram:
-- Mercantil (certificado vencido, 2 famílias);
-- Midway (HTTP 403);
-- Banco do Nordeste (erro 500 momentâneo, 2 famílias; respondeu na coleta).
+As falhas foram do Mercantil (certificado vencido, 2 famílias) e da Midway (HTTP 403). O Banco do
+Nordeste, que falhou em 15/12 com erro 500, voltou a responder.
 
-**Fontes candidatas para os próximos passos: 4 de 4 OK.**
+**Demais fontes: 6 de 6 OK.**
 
 | Fonte | Uso | Frescor no teste |
 |---|---|---|
-| BCB SGS 4389 (CDI) | CDI do motor | 14/12/2026: 13,65% a.a. |
-| Tesouro Transparente (CKAN), CSV de preços e taxas | títulos do Tesouro Direto | atualizado em 15/12/2026 |
-| BCB IF.data, cadastro | universo de instituições e conglomerados (limite do FGC) | trimestre 2026-09 |
-| FGC, associadas | cobertura do FGC | a página responde, mas a lista vem por JavaScript (API a descobrir) |
+| BCB SGS 4389 (CDI) | CDI do motor | 15/12/2026: 13,65% a.a. |
+| Tesouro Transparente (CKAN), CSV de preços e taxas | títulos do Tesouro Direto (fora do foco atual) | atualizado em 16/12/2026 |
+| BCB, instituições em funcionamento (Olinda) | universo do CDB | atualização diária: 153 bancos e 702 sociedades |
+| BCB IF.data, cadastro | segmento (S1 a S5) e conglomerado | trimestre 2026-09 |
+| BCB IF.data, depósitos a prazo (relatório Passivo) | quem capta a prazo e quanto | trimestre 2026-09 |
+| FGC, associadas | — | a lista é um painel do Power BI, sem dado aberto; não é usada |
+
+A API do IF.data é lenta às vezes: no teste de 16/12, o cadastro levou 5 minutos para responder.
 
 O JSON antigo do site do Tesouro Direto (`treasurybondsinfo.json`) responde **410 (desativado)**.
 A fonte é o CSV do Tesouro Transparente.
@@ -128,6 +225,8 @@ raiz da ICP-Brasil precisa estar instalada no sistema.
 ```
 uv run python fontes/teste_fontes.py                     # testa as fontes
 uv run python -m coleta.openfinance                      # coleta do dia, todas as famílias (~6 min)
-uv run python -m coleta.openfinance --familias funds     # só algumas famílias
+uv run python -m coleta.openfinance --familias bank-fixed-incomes   # só renda fixa bancária (CDB)
 uv run python -m coleta.openfinance --sem-baixar         # recarrega a base do bruto do dia, sem rede
+uv run python -m coleta.bcb                              # universo do BCB: instituições + IF.data
+uv run python -m relatorios.cobertura_cdb                # cobertura dos CDBs ("X de N") + CSVs
 ```

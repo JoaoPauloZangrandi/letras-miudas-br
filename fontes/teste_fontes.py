@@ -8,8 +8,8 @@ Dois grupos:
                 renda fixa bancária, fundos, crédito privado, Tesouro e renda variável),
                 descobertos no diretório de participantes. Sem login e sem consentimento:
                 são dados abertos regulados. Uma requisição por endpoint.
-  CANDIDATAS    fontes dos passos seguintes: CDI (BCB/SGS), Tesouro Direto, cadastro de
-                instituições do IF.data (BCB) e lista do FGC.
+  CANDIDATAS    demais fontes: CDI (BCB/SGS), Tesouro Direto, instituições em funcionamento
+                (BCB), cadastro e depósitos a prazo do IF.data (BCB) e lista do FGC.
 """
 import json
 import time
@@ -123,18 +123,44 @@ def ifdata_cadastro():
     raise RuntimeError("nenhum dos últimos 4 trimestres tem dados")
 
 
+def bcb_instituicoes():
+    base = "https://olinda.bcb.gov.br/olinda/servico/Instituicoes_em_funcionamento/versao/v1/odata/"
+    n = {}
+    for lista in ("SedesBancoComMultCE", "SedesSociedades"):
+        r = get(base + lista + "?$format=json")
+        r.raise_for_status()
+        n[lista] = len(r.json()["value"])
+    return (f"{n['SedesBancoComMultCE']} bancos e {n['SedesSociedades']} sociedades em funcionamento "
+            "(atualização diária)"), None, None
+
+
+def ifdata_deposito_prazo():
+    # o $filter vai com %20: o Olinda recusa o espaço codificado como "+"
+    for am in trimestres_recentes(date.today(), 4):
+        r = get("https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/"
+                "IfDataValores(AnoMes=@AnoMes,TipoInstituicao=@TipoInstituicao,Relatorio=@Relatorio)"
+                f"?@AnoMes={am}&@TipoInstituicao=3&@Relatorio='3'&$format=json&$top=1"
+                "&$filter=Conta%20eq%20'140225'")
+        r.raise_for_status()
+        if r.json().get("value"):
+            return "saldo de depósitos a prazo por instituição (relatório Passivo)", str(am), None
+    raise RuntimeError("nenhum dos últimos 4 trimestres tem dados")
+
+
 def fgc():
     r = get("https://www.fgc.org.br/instituicoes-associadas-e-conglomerados")
     r.raise_for_status()
-    aviso = ("a lista não vem no HTML (é carregada por JavaScript); "
-             "descobrir a API da página quando esta fonte for usada")
+    aviso = ("a lista é um painel do Power BI embutido (app.powerbi.com), sem dado aberto; "
+             "o universo do CDB vem da lista do BCB")
     return "página de associadas responde", None, aviso
 
 
 CANDIDATAS = [
     ("CDI diário (BCB SGS)", cdi),
     ("Tesouro Direto (taxas)", tesouro),
+    ("BCB instituições em funcionamento", bcb_instituicoes),
     ("IF.data cadastro (BCB)", ifdata_cadastro),
+    ("IF.data depósitos a prazo (BCB)", ifdata_deposito_prazo),
     ("FGC associadas", fgc),
 ]
 

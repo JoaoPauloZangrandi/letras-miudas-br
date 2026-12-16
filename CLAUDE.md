@@ -5,6 +5,8 @@
 - **Foco: o mapeamento completo dos produtos.** Cobrir todas as instituições e todos os
   produtos, preservando todos os campos (bruto + `linha_json`) e deixando as lacunas explícitas
   ("X de N", quantos faltam, por quê). Interface e UX são secundárias.
+- **Foco atual (desde 16/12/2026): só CDB, até cobrir 100% desse universo** (medido por
+  `relatorios/cobertura_cdb.py`). Nada de trabalho novo em outros produtos antes disso.
 - Restrições: **custo zero** e **nada que exija login** em site ou app de instituição. A coleta
   é educada: sequencial, com pausa curta e User-Agent do projeto.
 - Dados em `dados/` (fora do git): bruto diário em `raw/AAAA-MM-DD/` e base `letras.duckdb`.
