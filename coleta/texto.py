@@ -14,7 +14,12 @@ CDB = re.compile(r"\bCDBs?\b", re.I)
 # aparecem só como comparação ("rende mais que a poupança")
 PRODUTO = re.compile(r"\b(CDBs?|LCIs?|LCAs?|LCDs?|LFs?|CRIs?|CRAs?|RDBs?|RDCs?|deb[êe]ntures?)\b", re.I)
 EXEMPLO = re.compile(r"exemplo", re.I)
-INDICE_ANTES = re.compile(r"\b(?:C?DI|Selic|IPCA|infla[çc][ãa]o)\b[^%\d]{0,15}$", re.I)
+# "CDI de 13,65% ao ano", "taxa DI a 13,65% ao ano": a taxa pré é o próprio índice, não uma oferta
+INDICE_ANTES = re.compile(r"\b(?:C?DI|Selic|IPCA|infla[çc][ãa]o)\b\s*(?:atual\s+|anual\s+)?"
+                          r"(?:de|a|em|est[áa]\s+em|é\s+de|:|=)\s*$", re.I)
+PRE = re.compile(r"a\.\s?a|ao\s+ano", re.I)
+# frase hipotética de texto didático: "um CDB que paga 100% do CDI", "como IPCA + 5,5% ao ano"
+HIPOTETICO = re.compile(r"(?:\bcomo|\bum\s+CDB\s+(?:que\s+(?:paga|rende)|a|de))\s*[\"“”']?\s*$", re.I)
 
 
 def produto_mais_perto(texto, pos, raio=150):
@@ -44,7 +49,9 @@ def taxas_perto_de_cdb(texto, janela=300, margem=90):
             a = ini + tx.start()
             if produto_mais_perto(texto, a) not in (None, "CDB") or EXEMPLO.search(texto[max(0, a - 120): a]):
                 continue
-            if INDICE_ANTES.search(texto[max(0, a - 40): a]):  # "CDI de 13,65% ao ano" é o índice, não a oferta
+            if PRE.search(tx.group(0)) and INDICE_ANTES.search(texto[max(0, a - 40): a]):
+                continue
+            if HIPOTETICO.search(texto[max(0, a - 40): a]):
                 continue
             taxa = re.sub(r"\s+", " ", tx.group(0))
             c = max(0, a - margem)

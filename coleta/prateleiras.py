@@ -246,10 +246,12 @@ def permitido(url, cache):
     return cache[p.netloc].can_fetch(AGENTE_ROBOTS, url)
 
 
-def baixa(dia):
+def baixa(dia, so=None):
     pasta = pasta_do_dia(dia) / "prateleiras"
     bruto, robots = {}, {}
     for fonte, cfg in fontes().items():
+        if so and fonte not in so:
+            continue
         if not permitido(cfg["url"], robots):
             print(f"  {fonte}: o robots.txt não permite {cfg['url']}; pulada")
             continue
@@ -300,8 +302,10 @@ def main():
                     help="data da coleta (AAAA-MM-DD); padrão: hoje")
     ap.add_argument("--sem-baixar", action="store_true",
                     help="não acessa a rede: recarrega a base a partir do bruto da data")
+    ap.add_argument("--fonte", action="append",
+                    help="só esta fonte (ex.: site_58160789); pode repetir. Evita reler sites no mesmo dia")
     args = ap.parse_args()
-    bruto = le_bruto(args.data) if args.sem_baixar else baixa(args.data)
+    bruto = le_bruto(args.data) if args.sem_baixar else baixa(args.data, args.fonte)
     linhas, avisos = carrega(bruto, args.data)
     print(f"Carregadas em {BASE.relative_to(RAIZ)}: {len(linhas)} ofertas de {len(bruto)} fontes ({args.data})")
     for x in linhas:

@@ -8,3 +8,4 @@ cnpj8,emissor,url,conferido_em,observacao
 61186680,Banco BMG,https://www.bancobmg.com.br/investimentos/,2026-12-16,"taxa do CDB Super Poup usada na simulação da página"
 59588111,Banco BV,https://www.bv.com.br/conta/investimentos,2026-12-16,"CDB do BV com liquidez diária; a página não diz o CNPJ (o grupo tem dois emissores de CDB; atribuído ao Banco Votorantim)"
 00556603,Banco Bari,https://bancobari.com.br/investimentos-renda-fixa,2026-12-16,"tabela de renda fixa com CDB e LCI; só fica a taxa cujo produto mais próximo é o CDB"
+58160789,Banco Safra,https://www.safra.com.br/investimentos/renda-fixa/cdb.htm,2026-12-16,"página de CDB com várias ofertas (pós, pré e IPCA+), inclusive uma exclusiva para novos clientes; o Banco Alfa, do grupo, usa o mesmo site"

@@ -166,17 +166,24 @@ emissor. Essas são as fontes primárias da oferta.
 - **Vitrines dos emissores:** `fontes/varre_sites_emissores.py` lê o site de cada emissor de N
   (a página inicial e até 4 páginas de CDB, renda fixa ou investimentos), respeitando o
   robots.txt, e classifica o que achou (`fontes/sites_emissores.csv`). As páginas que mostram
-  taxa de CDB foram conferidas à mão e entraram em `fontes/vitrines_emissores.csv`: são 9 (DM,
-  Neon, Guanabara, Caruana, Digio, Mérito, BMG, BV e Bari), coletadas por `coleta/prateleiras.py`.
-  Elas já mostram letras miúdas que o Open Finance não tem, por exemplo:
+  taxa de CDB foram conferidas à mão e entraram em `fontes/vitrines_emissores.csv`: são 10 (DM,
+  Neon, Guanabara, Caruana, Digio, Mérito, BMG, BV, Bari e Safra), coletadas por
+  `coleta/prateleiras.py`. Elas já mostram letras miúdas que o Open Finance não tem, por exemplo:
   - DM: 120% do CDI, mas por 181 dias (IR de 20%) e com teto de R$ 10 mil;
   - Neon: 150% do CDI em 2 meses, só para novos clientes;
-  - BV: 110% do CDI só nos primeiros 6 meses.
+  - BV: 110% do CDI só nos primeiros 6 meses;
+  - Safra: 110% do CDI, só para novos clientes (com regulamento próprio).
+
+  PicPay e Mercado Pago anunciam "cofrinhos" que rendem até 121% e 140% do CDI, mas as páginas
+  não dizem que o produto é CDB; ficaram de fora até haver essa evidência.
 
   O leitor das vitrines é genérico: fica a taxa cujo produto mais próximo no texto é o CDB, e o
   prazo, o mínimo, o teto e as condições só são lidos quando estão colados na taxa. O trecho
-  original vai junto (`linha_json`) para conferir. Os sites dos grandes bancos e das corretoras
-  não mostram taxa sem login (Inter: só um simulador com 100% do CDI).
+  original vai junto (`linha_json`) para conferir. Taxa de texto didático ("por exemplo",
+  "um CDB que paga 100% do CDI") e o próprio CDI ("CDI de 13,65% ao ano") ficam de fora. Os sites
+  dos grandes bancos e das corretoras não mostram taxa sem login, nem abertos no navegador
+  (conferidos no Chrome: Inter, que só tem um simulador com 100% do CDI, Sofisa Direto, Midway e
+  Tricury).
 - **Bloqueio por excesso de acesso:** BV, Guanabara e BMG passaram a responder HTTP 403 depois de
   várias leituras no mesmo dia (duas varreduras, a coleta e o teste). Não foi contornado. A
   coleta normal é uma por dia.
@@ -208,7 +215,7 @@ site dele mostra o contrário. As outras 65 (situação em 16/12/2026, com o Ope
 | N de varejo: N sem as 23 que declaram, ou têm indício, que não vendem CDB à pessoa física | 158 | R$ 3.879,3 bi |
 | **Mapeados no varejo** | **116 de 158 (73%)** | **97,8%** |
 
-Ofertas do dia coletadas em 16/12/2026: 46, de 17 emissores (10 da Nova Futura e 36 das 9
+Ofertas do dia coletadas em 16/12/2026: 47, de 18 emissores (10 da Nova Futura e 37 das 10
 vitrines; Caruana e Guanabara aparecem nas duas).
 
 "Mapeado" ainda quer dizer só que há pelo menos um CDB visível do emissor. A oferta do dia
