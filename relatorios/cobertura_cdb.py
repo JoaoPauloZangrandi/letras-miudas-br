@@ -27,12 +27,19 @@ solução, sai em `cobertura/cdb_cnpj_nao_reconhecidos.csv`.
 
 Situação de cada instituição do universo:
   coberto               aparece como emissora de CDB no Open Finance;
+  coberto_oferta        não aparece no Open Finance, mas tem CDB numa oferta do dia coletada de
+                        uma prateleira pública (tabela `ofertas`, passo 4);
   so_rdb_no_of          capta, mas no Open Finance aparece só com RDB (pode não emitir CDB);
   lacuna                capta e não tem CDB no Open Finance. O motivo diz onde procurar:
                         aparece só com LCA/LCI; o conglomerado publica renda fixa no OF, mas sem
                         CDB deste emissor; o conglomerado participa do OF, mas não publica renda
                         fixa bancária; ou está fora do OF (precisa de fonte externa: passo 4);
   sem_deposito_a_prazo  não tem saldo de depósito a prazo no trimestre: fora de N.
+
+Classificação das lacunas (passo 4): `cobertura/lacunas_cdb.csv`, mantida à mão, com a evidência de
+cada emissor (URL, o que a página mostra, data). As classes estão em CLASSES. Com ela o relatório
+separa o "N de varejo": tira de N quem declara não atender pessoa física e quem tem indício de que
+o CDB não vai ao varejo (as duas classes de indício aparecem separadas no resumo).
 
 Uso:
     uv run python -m relatorios.cobertura_cdb                    # última coleta de cada fonte
@@ -82,6 +89,16 @@ MOTIVOS = {
     "fora_do_of": "fora do Open Finance",
 }
 PASTA_SAIDA = RAIZ / "cobertura"
+CLASSIFICACAO = PASTA_SAIDA / "lacunas_cdb.csv"
+# classes de `cobertura/lacunas_cdb.csv`: (rótulo, conta no N de varejo?)
+CLASSES = {
+    "sem_oferta_varejo": ("o próprio site declara que não atende pessoa física (atacado)", False),
+    "grupo_sem_cdb_no_varejo": ("indício: o grupo publica a prateleira completa no OF, sem CDB deste emissor", False),
+    "so_lca_lci_no_varejo": ("indício: no varejo aparece só com LCA/LCI, não com CDB", False),
+    "varejo_canal_proprio": ("vende CDB à pessoa física no canal próprio, sem taxa pública", True),
+    "varejo_via_distribuidor": ("tem oferta pública de CDB num distribuidor", True),
+    "indeterminado": ("sem evidência ainda (ver evidência no CSV)", True),
+}
 COLUNAS = [
     ("data_of", "DATE"), ("data_bcb", "DATE"), ("anomes_ifdata", "INTEGER"),
     ("cnpj8", "VARCHAR"), ("nome", "VARCHAR"), ("segmento", "VARCHAR"), ("tipo_cmn_5005", "VARCHAR"),
@@ -89,6 +106,8 @@ COLUNAS = [
     ("cdb_no_of", "INTEGER"), ("cdb_cnpj_corrigido", "INTEGER"), ("outros_no_of", "VARCHAR"),
     ("distribuidores_of", "VARCHAR"), ("canal_proprio", "VARCHAR"), ("canal_proprio_of", "VARCHAR"),
     ("situacao", "VARCHAR"), ("motivo_chave", "VARCHAR"), ("motivo", "VARCHAR"),
+    ("ofertas_dia", "INTEGER"), ("fontes_oferta", "VARCHAR"), ("data_ofertas", "DATE"),
+    ("classificacao", "VARCHAR"), ("evidencia", "VARCHAR"),
 ]
 # onde está o canal próprio do emissor (o app/site do próprio conglomerado)
 CANAIS = {
@@ -118,17 +137,65 @@ def assinatura_nome(nome):
     return tuple(out)
 
 
-def resolve_por_nome(nome, indice):
-    """CNPJ de uma única instituição do universo cujo nome bate com `nome` (igual, ou começando
-    por ele, para nomes cortados). Ambíguo ou sem par: None."""
+def candidatos_por_nome(nome, indice):
+    """Instituições do universo cujo nome bate com `nome`: igual, ou começando por ele (nomes
+    cortados). O nome igual tem prioridade sobre o começo."""
     sig = assinatura_nome(nome)
     if not sig:
-        return None
-    iguais = indice.get(sig, [])
-    if iguais:
-        return iguais[0] if len(iguais) == 1 else None
-    candidatos = {c for s, cs in indice.items() if s[:len(sig)] == sig for c in cs}
-    return candidatos.pop() if len(candidatos) == 1 else None
+        return set()
+    if indice.get(sig):
+        return set(indice[sig])
+    return {c for s, cs in indice.items() if s[:len(sig)] == sig for c in cs}
+
+
+def resolve_por_nome(nome, indice):
+    """CNPJ de uma única instituição do universo cujo nome bate com `nome`. Ambíguo ou sem par: None."""
+    cands = candidatos_por_nome(nome, indice)
+    return cands.pop() if len(cands) == 1 else None
+
+
+def resolve_oferta(nome, indice, universo):
+    """Como resolve_por_nome, mas desempata pelo tipo que o nome indica ("CFI", "SCFI",
+    "Financeira" -> financeira; "Banco"/"Bank" -> banco). Ex.: "Omni CFI" é a Omni financeira,
+    não o Omni Banco."""
+    cands = candidatos_por_nome(nome, indice)
+    if len(cands) > 1:
+        if re.search(r"\b(S?CFI|FINANCEIRA)\b", nome or "", re.I):
+            cands = {c for c in cands if universo[c][1].startswith("Sociedade de Crédito")}
+        elif re.search(r"\b(BANCO|BANK|BCO)\b", nome or "", re.I):
+            cands = {c for c in cands if not universo[c][1].startswith("Sociedade de Crédito")}
+    return cands.pop() if len(cands) == 1 else None
+
+
+def le_classificacao():
+    """Classificação manual das lacunas (cobertura/lacunas_cdb.csv), por CNPJ8."""
+    if not CLASSIFICACAO.exists():
+        return {}
+    with CLASSIFICACAO.open(encoding="utf-8") as f:
+        linhas = list(csv.DictReader(f))
+    for x in linhas:
+        if x["classificacao"] not in CLASSES:
+            raise SystemExit(f"{CLASSIFICACAO.name}: classe desconhecida {x['classificacao']!r} ({x['cnpj8']})")
+    return {x["cnpj8"].zfill(8): x for x in linhas}
+
+
+def ofertas_do_dia(con, indice, universo):
+    """Ofertas de CDB da coleta mais recente das prateleiras públicas, por emissor do universo.
+
+    Devolve (data, {cnpj8: [n, {fontes}]}, [nomes não reconhecidos])."""
+    if not con.execute("SELECT 1 FROM information_schema.tables WHERE table_name = 'ofertas'").fetchone():
+        return None, {}, []
+    dia = con.execute("SELECT max(data_coleta) FROM ofertas").fetchone()[0]
+    por_emissor, sem_par = defaultdict(lambda: [0, set()]), []
+    for nome, fonte in con.execute("""SELECT emissor_nome, distribuidor FROM ofertas
+                                      WHERE data_coleta = ? AND tipo = 'CDB'""", [dia]).fetchall():
+        c = resolve_oferta(nome, indice, universo)
+        if c:
+            por_emissor[c][0] += 1
+            por_emissor[c][1].add(fonte)
+        else:
+            sem_par.append(f"{nome} ({fonte})")
+    return dia, por_emissor, sem_par
 
 
 def produtos_of(con, dia_of, universo, cad, bcb_hoje):
@@ -220,16 +287,25 @@ def calcula(con, dia_of):
                                 [dia_bcb]).fetchall())
     prod, auditoria = produtos_of(con, dia_of, universo, cad, bcb_hoje)
     no_of, rfb = grupos_open_finance(con, dia_of, grupo)
+    indice = defaultdict(list)
+    for c, (nome, _) in universo.items():
+        indice[assinatura_nome(nome)].append(c)
+    dia_ofertas, ofertas, ofertas_sem_par = ofertas_do_dia(con, indice, universo)
+    classes = le_classificacao()
 
     linhas = []
     for c, (nome, seg) in sorted(universo.items()):
         saldo = dep.get(c)
         n_cdb, n_cdb_nome, dist = prod.get((c, "CDB"), (0, 0, set()))
+        n_oferta, fontes = ofertas.get(c, (0, set()))
         outros = {t: v for (cc, t), v in prod.items() if cc == c and t != "CDB"}
         proprio = "; ".join(rfb[grupo(c)]) if grupo(c) in rfb else None
         canal = "publica_rfb_no_of" if proprio else ("no_of_sem_rfb" if grupo(c) in no_of else "fora_do_of")
         if n_cdb:
             sit, chave, motivo = "coberto", None, None
+        elif n_oferta:
+            sit, chave = "coberto_oferta", None
+            motivo = f"sem CDB no Open Finance; oferta do dia de {dia_ofertas} em {', '.join(sorted(fontes))}"
         elif not saldo or saldo <= 0:
             sit, chave, motivo = "sem_deposito_a_prazo", None, f"sem saldo de depósito a prazo no IF.data {am}"
         elif "RDB" in outros:
@@ -255,8 +331,18 @@ def calcula(con, dia_of):
             "outros_no_of": ", ".join(f"{t} {v[0]}" for t, v in sorted(outros.items())) or None,
             "distribuidores_of": ", ".join(sorted(dist)) or None, "canal_proprio": canal, "canal_proprio_of": proprio,
             "situacao": sit, "motivo_chave": chave, "motivo": motivo,
+            "ofertas_dia": n_oferta, "fontes_oferta": ", ".join(sorted(fontes)) or None,
+            "data_ofertas": dia_ofertas if n_oferta else None,
+            "classificacao": (classes.get(c) or {}).get("classificacao") if sit != "coberto" else None,
+            "evidencia": ((lambda e: f"{e['evidencia']} [{e['evidencia_url']}, {e['verificado_em']}]")(classes[c])
+                          if sit != "coberto" and c in classes else None),
         })
-    return linhas, auditoria
+    extra = {"dia_ofertas": dia_ofertas, "ofertas_sem_par": ofertas_sem_par,
+             "ofertas_cdb": sum(n for n, _ in ofertas.values()) + len(ofertas_sem_par),
+             # classificação vencida: o emissor passou a ter CDB no Open Finance ou saiu de N
+             "classificados_fora": sorted(set(classes) - {x["cnpj8"] for x in linhas
+                                                          if x["situacao"] not in ("coberto", "sem_deposito_a_prazo")})}
+    return linhas, auditoria, extra
 
 
 def grava(linhas, auditoria, dia_of):
@@ -279,10 +365,11 @@ def grava(linhas, auditoria, dia_of):
         w.writerows(auditoria)
 
 
-def resumo(linhas, auditoria):
+def resumo(linhas, auditoria, extra):
     l0 = linhas[0]
     ativos = [x for x in linhas if x["situacao"] != "sem_deposito_a_prazo"]
     cob = [x for x in ativos if x["situacao"] == "coberto"]
+    mapeados = [x for x in ativos if x["situacao"] in ("coberto", "coberto_oferta")]
 
     def saldo(xs):
         return sum(x["deposito_prazo"] or 0 for x in xs)
@@ -294,6 +381,31 @@ def resumo(linhas, auditoria):
     print(f"  COBERTAS: {len(cob)} de {len(ativos)} ({len(cob) / len(ativos):.0%}); "
           f"pelo saldo de depósito a prazo: {saldo(cob) / saldo(ativos):.1%} "
           f"(R$ {bi(saldo(cob))} de {bi(saldo(ativos))} bi)")
+    if extra["dia_ofertas"]:
+        com_oferta = [x for x in linhas if x["ofertas_dia"]]
+        sem_par = extra["ofertas_sem_par"]
+        print(f"  ofertas do dia ({extra['dia_ofertas']}, prateleiras públicas): {extra['ofertas_cdb']} CDBs de "
+              f"{len(com_oferta)} emissores reconhecidos"
+              + (f"; sem par no universo: {', '.join(sem_par)}" if sem_par else "; todos os nomes reconhecidos"))
+    print(f"  MAPEADOS (CDB no Open Finance ou numa oferta do dia): {len(mapeados)} de {len(ativos)}; "
+          f"pelo saldo {saldo(mapeados) / saldo(ativos):.1%}")
+    faltam_cl = [x for x in ativos if x["situacao"] not in ("coberto", "coberto_oferta")]
+    fora_varejo = {x["cnpj8"] for x in faltam_cl if x["classificacao"] and not CLASSES[x["classificacao"]][1]}
+    varejo = [x for x in ativos if x["cnpj8"] not in fora_varejo]
+    print(f"  N DE VAREJO (N sem quem não vende CDB à pessoa física, por declaração ou indício): {len(varejo)}; "
+          f"mapeados {len(mapeados)} ({len(mapeados) / len(varejo):.0%}); pelo saldo "
+          f"{saldo(mapeados) / saldo(varejo):.1%}")
+    print(f"  lacunas por classificação ({CLASSIFICACAO.relative_to(RAIZ)}):")
+    por_classe = defaultdict(list)
+    for x in faltam_cl:
+        por_classe[x["classificacao"] or "sem_classificacao"].append(x)
+    for k, (rotulo, _) in [*CLASSES.items(), ("sem_classificacao", ("ainda não classificada", True))]:
+        if por_classe.get(k):
+            xs = por_classe[k]
+            print(f"    {len(xs):3}  R$ {bi(saldo(xs)):>6} bi  {rotulo}")
+    if extra["classificados_fora"]:
+        print(f"  REVISAR {CLASSIFICACAO.name}: já têm CDB no Open Finance ou saíram de N: "
+              f"{', '.join(extra['classificados_fora'])}")
     print("  canal próprio do emissor (app/site do próprio conglomerado), entre os N:")
     for k, rotulo in CANAIS.items():
         n = [x for x in ativos if x["canal_proprio"] == k]
@@ -305,8 +417,8 @@ def resumo(linhas, auditoria):
             n = [x for x in ativos if (x[chave] or "(sem)") == g]
             c = [x for x in n if x["situacao"] == "coberto"]
             print(f"    {g:34} {len(c):3} de {len(n):3}   saldo coberto {saldo(c) / (saldo(n) or 1):6.1%}")
-    faltam = [x for x in ativos if x["situacao"] != "coberto"]
-    print(f"  NÃO COBERTAS: {len(faltam)} (R$ {bi(saldo(faltam))} bi de depósito a prazo), por motivo:")
+    faltam = [x for x in ativos if x["situacao"] not in ("coberto", "coberto_oferta")]
+    print(f"  NÃO MAPEADAS: {len(faltam)} (R$ {bi(saldo(faltam))} bi de depósito a prazo), por motivo:")
     por_motivo = defaultdict(list)
     for x in faltam:
         por_motivo[x["motivo_chave"]].append(x)
@@ -314,8 +426,8 @@ def resumo(linhas, auditoria):
         print(f"    {len(xs):3}  R$ {bi(saldo(xs)):>7} bi  {MOTIVOS[chave]}")
     print("  as 25 maiores, pelo saldo de depósito a prazo (R$ bi):")
     for x in sorted(faltam, key=lambda x: -(x["deposito_prazo"] or 0))[:25]:
-        print(f"    {bi(x['deposito_prazo']):>7}  {x['nome'][:42]:42} {x['tipo_cmn_5005'][:22]:22} "
-              f"{x['sr'] or '':3} {x['motivo'][:95]}")
+        print(f"    {bi(x['deposito_prazo']):>7}  {x['nome'][:40]:40} {x['sr'] or '':3} "
+              f"{(x['classificacao'] or 'sem_classificacao')[:24]:24} {(x['evidencia'] or x['motivo'])[:80]}")
     resolvidos = [a for a in auditoria if a["resolvido_para"]]
     sem = [a for a in auditoria if not a["resolvido_para"]]
     print(f"  CDB com CNPJ do emissor fora do universo: {sum(a['linhas_cdb'] for a in auditoria)} linhas; "
@@ -339,9 +451,9 @@ def main():
     args = ap.parse_args()
     with duckdb.connect(str(BASE), read_only=True) as con:
         dia_of = args.data or con.execute("SELECT max(data_coleta) FROM of_rfb").fetchone()[0]
-        linhas, auditoria = calcula(con, dia_of)
+        linhas, auditoria, extra = calcula(con, dia_of)
     grava(linhas, auditoria, dia_of)
-    resumo(linhas, auditoria)
+    resumo(linhas, auditoria, extra)
     print(f"\nTabela cobertura_cdb atualizada; listas completas em {PASTA_SAIDA.relative_to(RAIZ)}/")
 
 

@@ -1,0 +1,69 @@
+cnpj8,nome,classificacao,canal,evidencia_url,evidencia,verificado_em
+33172537,BANCO J.P. MORGAN S.A.,sem_oferta_varejo,,https://www.jpmorgan.com.br/pt/about-us,"o conglomerado J.P. Morgan Brasil declara que não oferece varejo (contas, investimentos) a pessoas naturais",2026-12-16
+46518205,"JPMORGAN CHASE BANK, NATIONAL ASSOCIATION",sem_oferta_varejo,,https://www.jpmorgan.com.br/pt/about-us,mesma declaração do conglomerado J.P. Morgan Brasil (mesmo conglomerado no IF.data: C0080116),2026-12-16
+62073200,BANK OF AMERICA MERRILL LYNCH BANCO MÚLTIPLO S.A.,sem_oferta_varejo,,https://www.bofabrasil.com.br/,"declara que no Brasil não atende pessoas físicas, só empresas e clientes institucionais",2026-12-16
+53518684,BANCO HSBC S.A.,sem_oferta_varejo,,https://www.business.hsbc.com.br/,site só para empresas; descreve a presença no Brasil como de atacado (wholesale),2026-12-16
+62331228,DEUTSCHE BANK S.A. - BANCO ALEMAO,sem_oferta_varejo,,https://country.db.com/brazil/,"site: Investment Bank, Corporate Bank e tarifas só para pessoa jurídica",2026-12-16
+29030467,SCOTIABANK BRASIL S.A. BANCO MÚLTIPLO,sem_oferta_varejo,,https://www.gbm.scotiabank.com/,declara que atua exclusivamente como banco de atacado (clientes corporativos e institucionais),2026-12-16
+02801938,BANCO MORGAN STANLEY S.A.,sem_oferta_varejo,,https://www.morganstanley.com.br/,declara que o conglomerado não realiza oferta de produtos para pessoa física,2026-12-16
+60518222,BANCO SUMITOMO MITSUI BRASILEIRO S.A.,sem_oferta_varejo,,https://www.smbcgroup.com.br/,"site só com serviços corporativos (corporate banking, derivativos, mercado de capitais); nada para pessoa física",2026-12-16
+55230916,INTESA SANPAOLO BRASIL S.A. - BANCO MÚLTIPLO,sem_oferta_varejo,,https://www.intesasanpaolobrasil.com.br/pt/,se apresenta como instituição de atacado da divisão Corporate & Investment Banking,2026-12-16
+07656500,BANCO KDB DO BRASIL S.A.,sem_oferta_varejo,,https://www.bancokdb.com.br/home.html,atua com investimento estrangeiro e investment banking; alerta que não oferece empréstimos a pessoas,2026-12-16
+33987793,BANCO DE INVESTIMENTOS UBS (BRASIL) S.A.,sem_oferta_varejo,,https://www.ubs.com/br/pt.html,no Brasil oferece só wealth management (private) e investment banking; sem oferta ao varejo,2026-12-16
+17157777,BANCO NACIONAL S.A.,grupo_sem_cdb_no_varejo,,Open Finance (BTG Banking e Banco PAN),o conglomerado BTG publica a prateleira de renda fixa completa no Open Finance e nela não há CDB deste emissor,2026-12-15
+15124464,BANCO BESA S.A.,grupo_sem_cdb_no_varejo,,Open Finance (BTG Banking e Banco PAN),o conglomerado BTG publica a prateleira de renda fixa completa no Open Finance e nela não há CDB deste emissor,2026-12-15
+76543115,BANCO SISTEMA S.A.,grupo_sem_cdb_no_varejo,,Open Finance (BTG Banking e Banco PAN),o conglomerado BTG publica a prateleira de renda fixa completa no Open Finance e nela não há CDB deste emissor,2026-12-15
+02682287,PAN FINANCEIRA S.A. - SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTOS,grupo_sem_cdb_no_varejo,,Open Finance (BTG Banking e Banco PAN),o CDB do grupo no varejo é do Banco PAN; nenhuma prateleira do Open Finance tem CDB da Pan Financeira,2026-12-15
+27098060,BANCO DIGIO S.A.,grupo_sem_cdb_no_varejo,,"Open Finance (Bradesco, Digio, next)",as marcas do conglomerado Bradesco (inclusive o Digio) publicam renda fixa completa no Open Finance sem CDB deste emissor,2026-12-15
+01181521,BANCO COOPERATIVO SICREDI S.A.,so_lca_lci_no_varejo,cooperativas Sicredi,Open Finance (Sicredi) e https://www.sicredi.com.br/home/,"no Open Finance aparece só com LCA e LCI; o associado aplica pela cooperativa, que capta por RDC",2026-12-16
+02038232,BANCO COOPERATIVO SICOOB S.A. - BANCO SICOOB,so_lca_lci_no_varejo,cooperativas Sicoob,https://www.sicoob.com.br/,"o site lista para o associado RDC, LCA, fundos e poupança, sem CDB; no Open Finance só LCA e LCI deste emissor",2026-12-16
+92816560,BANCO REGIONAL DE DESENVOLVIMENTO DO EXTREMO SUL,so_lca_lci_no_varejo,distribuidores do Open Finance,Open Finance,"no Open Finance aparece só com LCA (6 linhas), sem CDB",2026-12-15
+27214112,AL5 S.A. SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,so_lca_lci_no_varejo,distribuidores do Open Finance,Open Finance,"no Open Finance aparece só com LCA (8 linhas), sem CDB; o site não respondeu",2026-12-15
+91884981,BANCO JOHN DEERE S.A.,so_lca_lci_no_varejo,distribuidores do Open Finance,Open Finance,"no Open Finance aparece só com LCA (9 linhas), sem CDB",2026-12-15
+05040481,BANCO DE LAGE LANDEN BRASIL S.A.,so_lca_lci_no_varejo,distribuidores do Open Finance,Open Finance,"no Open Finance aparece só com LCA (2 linhas), sem CDB",2026-12-15
+62448932,MULTIPLIKE FINANCEIRA S.A. SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,so_lca_lci_no_varejo,distribuidores do Open Finance,https://multiplike.com.br/,"no Open Finance aparece só com LCA (2 linhas); o site fala em atender médias e grandes empresas",2026-12-16
+28127603,BANESTES S.A. BANCO DO ESTADO DO ESPIRITO SANTO,varejo_canal_proprio,agência e internet banking,https://www.banestes.com.br/investimentos/invest_cdb_rdb.html,"CDB pós-fixado para pessoa física; a taxa (% do CDI) é fixada na aplicação conforme o volume do cliente no banco e não é publicada; aplicação inicial R$ 300",2026-12-16
+04913711,BANCO DO ESTADO DO PARÁ S.A.,varejo_canal_proprio,agência e app,https://www.banpara.b.br/,menu Produtos > Investimentos > CDB para pessoa física; taxas não publicadas,2026-12-16
+13009717,BANCO DO ESTADO DE SERGIPE S.A.,varejo_canal_proprio,agência e app,https://www.banese.com.br/,página para pessoa física oferece renda fixa com CDB; taxas não publicadas,2026-12-16
+00122327,SANTINVEST S.A. - CREDITO FINANCIAMENTO E INVESTIMENTOS,varejo_canal_proprio,portal do investidor,https://www.santinvest.com.br/,oferece renda fixa a pessoa física pelo portal do investidor; taxas não publicadas na página inicial,2026-12-16
+80271455,RNX S/A SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,varejo_canal_proprio,atendimento direto,https://www.bancornx.com.br/,o site oferece aplicação em CDB da própria RNX; taxas não publicadas,2026-12-16
+07512441,HS FINANCEIRA S/A CREDITO FINANCIAMENTO E INVESTIMENTOS,varejo_canal_proprio,site e app,https://hsfinanceira.com.br/,o site oferece CDB da HS Financeira para pessoa física; taxas não publicadas na página inicial,2026-12-16
+57771416,MÉRITO SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,varejo_canal_proprio,plataforma Mérito,https://merito.inc/,o site informa investimentos em CDB/RDB mantidos na Mérito SCFI com garantia do FGC,2026-12-16
+33042151,BANCO DE LA NACION ARGENTINA,varejo_canal_proprio,agência (sucursal São Paulo),https://www.bnabr.com.br/,abre conta para pessoa física e capta depósito a prazo fixo nas sucursais; taxas não publicadas,2026-12-16
+07799277,VALOR S/A SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,varejo_via_distribuidor,Nova Futura,https://www.novafutura.com.br/renda-fixa,"CDB a 112% do CDI, vencimento dez/2029, mínimo R$ 10 mil, nos destaques públicos da Nova Futura",2026-12-16
+04866275,BANCO INBURSA S.A.,indeterminado,,https://www.bancoinbursa.com.br/home,o site só oferece crédito consignado; nenhum produto de investimento,2026-12-16
+01522368,BANCO BNP PARIBAS BRASIL S.A.,indeterminado,,https://www.bnpparibas.com.br/,o site não respondeu em 16/12/2026,2026-12-16
+04902979,BANCO DA AMAZONIA S.A.,indeterminado,,https://www.bancoamazonia.com.br/investimentos,"tem menu de investimentos para pessoa física, mas a página não confirma CDB",2026-12-16
+11417016,SCANIA BANCO S.A.,indeterminado,,https://www.scania.com/br/pt/home/services/finance-and-insurance.html,o site só oferece financiamento de caminhões e ônibus; nenhum investimento,2026-12-16
+60498557,BANCO MUFG BRASIL S.A.,indeterminado,,https://www.br.bk.mufg.jp/,o site recusou o acesso (HTTP 403) e abriu vazio no navegador,2026-12-16
+60814191,BANCO MERCEDES-BENZ DO BRASIL S.A.,indeterminado,,https://www.bancomercedesbenz.com.br/,o site está com certificado inválido (não aberto),2026-12-16
+04452473,BMW FINANCEIRA S.A. - SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,indeterminado,,https://www.bmwfs.com.br/,a página inicial não tem texto legível,2026-12-16
+03215790,BANCO TOYOTA DO BRASIL S.A.,indeterminado,,https://institucional.bancotoyota.com.br,o site só trata de financiamento de veículos; nenhum investimento,2026-12-16
+52067630,BANCO TRATON BRASIL S.A.,indeterminado,,,sem site no cadastro do BCB,2026-12-16
+75647891,BANCO CRÉDIT AGRICOLE BRASIL S.A.,indeterminado,,https://www.ca-cib.com.br/,o site não respondeu (erro de conexão),2026-12-16
+03634220,BANCO HONDA S.A.,indeterminado,,https://www.bancohonda.com.br/,o site só oferece financiamento de carro e moto; nenhum investimento,2026-12-16
+61533584,BANCO SOCIETE GENERALE BRASIL S.A.,indeterminado,,https://societegeneralebrasil.com.br/site/,site institucional mínimo; nenhum produto para pessoa física,2026-12-16
+78626983,BANCO VR S.A.,indeterminado,,https://www.bancovr.com.br/,o site trata de crédito para empresas clientes e trabalhadores; nenhum investimento,2026-12-16
+61033106,BANCO CREFISA S.A.,indeterminado,,https://www.crefisa.com.br/,o site oferece conta e empréstimo pessoal; nenhum CDB,2026-12-16
+58017179,BANCO VOLVO BRASIL S.A.,indeterminado,,https://www.bancovolvo.com.br/,o site está com certificado inválido (não aberto),2026-12-16
+09274232,STATE STREET BRASIL S.A. - BANCO COMERCIAL,indeterminado,,,sem site no cadastro do BCB,2026-12-16
+15357060,BANCO WOORI BANK DO BRASIL S.A.,indeterminado,,https://wooribank.com.br/,"conta, empréstimo e câmbio para empresas e pessoas físicas; nenhum investimento no site",2026-12-16
+03311443,MEUTUDO S.A - SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,indeterminado,,,o cadastro do BCB aponta só um WhatsApp como site,2026-12-16
+34270520,BANCO IBM S.A.,indeterminado,,https://www.ibm.com.br/,o site está com certificado inválido (não aberto),2026-12-16
+36947229,COBUCCIO S/A - SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTOS,indeterminado,,https://agil.com.br/,a página inicial não mostra produto de investimento,2026-12-16
+28517628,BANCO PACCAR S.A.,indeterminado,,https://www.paccarfinancial.com.br/pt-br,o site só oferece financiamento de caminhões DAF; nenhum investimento,2026-12-16
+37229413,SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO EFÍ S.A.,indeterminado,,,sem site no cadastro do BCB (grupo Efí),2026-12-16
+00411939,FINAMAX S.A. - CREDITO FINANCIAMENTO E INVESTIMENTO,indeterminado,,https://www.finamax.com.br/,o site oferece empréstimo e financiamento; nenhum investimento,2026-12-16
+07441209,BANCO MONEO S.A.,indeterminado,,https://www.bancomoneo.com.br/,o site só oferece produtos para empresas (grupo Marcopolo); nenhum investimento,2026-12-16
+23511655,DEUTSCHE SPARKASSEN LEASING DO BRASIL BANCO MÚLTIPLO S.A.,indeterminado,,,sem site no cadastro do BCB,2026-12-16
+28145829,BANCO DE DESENVOLVIMENTO DO ESPIRITO SANTO S.A.,indeterminado,,https://www.bandes.com.br/,a página inicial não tem texto legível,2026-12-16
+34169557,BANCO MERCANTIL DE INVESTIMENTOS S/A,indeterminado,,Open Finance (Banco Mercantil),o endpoint de renda fixa do Mercantil no Open Finance está com o certificado vencido desde 12/12/2026; dados não coletados,2026-12-16
+49288113,"KANASTRA FINANCEIRA S.A, CREDITO, FINANCIAMENTO E INVESTIMENTO",indeterminado,,https://www.kanastra.com.br/,a página inicial não tem texto legível,2026-12-16
+48755901,SOLFÁCIL SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,indeterminado,,https://solfacil.com.br/,o site oferece financiamento solar e de veículos; nenhum investimento,2026-12-16
+33132044,BANCO CEDULA S.A.,indeterminado,,https://www.bancocedula.com.br/,o site está com certificado inválido (não aberto),2026-12-16
+63055668,MONEE SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO S.A.,indeterminado,app Marée,https://maree.com.br/,"o app anuncia aplicação a até 105% do CDI, sem mínimo, mas não diz que produto é (CDB, RDB ou conta)",2026-12-16
+42723848,BARU SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,indeterminado,,https://www.brufinanceira.com.br/,o site não respondeu (erro de conexão),2026-12-16
+33588252,BANCO INDUSCRED DE INVESTIMENTO S.A.,indeterminado,,https://bancoinduscred.com.br/,o site oferece crédito para empresas e gestão de investimentos; nenhum CDB à vista,2026-12-16
+56392166,HARMOS S.A. - SOCIEDADE DE CRÉDITO FINANCIAMENTO E INVESTIMENTO,indeterminado,,https://www.harmos.com/,site institucional mínimo,2026-12-16
+06040559,KREDILIG S.A. - CRÉDITO FINANCIAMENTO E INVESTIMENTO,indeterminado,,https://www.kab.com.br/,o site oferece crédito; nenhum investimento,2026-12-16
+11703662,BANCO TRAVELEX S.A.,indeterminado,,https://www.travelexbank.com.br/,o site oferece câmbio e conta em moeda estrangeira; nenhum CDB,2026-12-16

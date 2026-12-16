@@ -7,8 +7,10 @@ produtos, deixando as lacunas explícitas. Para cada oferta (CDB, LCI, LCA, RDB�
 ela tem: prazo curto (IR maior), teto de valor, "só para conta nova", taxa promocional que vale
 por pouco tempo, carência e limite do FGC.
 
-Projeto pessoal, para virar público depois. Restrições: **custo zero** e **nada que exija login**.
-**Foco: o mapeamento completo; a interface é secundária.**
+Projeto pessoal, para virar público depois. Restrição: **custo zero**. Desde 16/12/2026 o login é
+permitido, com regras: só nas contas do próprio usuário, com o login feito por ele, sem contornar
+CAPTCHA ou 2FA e só para ler a prateleira, sem nenhuma operação (ver `CLAUDE.md`). As fontes
+públicas vêm antes. **Foco: o mapeamento completo; a interface é secundária.**
 
 **Foco atual (desde 16/12/2026): só CDB, até cobrir 100% desse universo.** Fundos, LCI/LCA,
 crédito privado e Tesouro ficam para depois. O que o Passo 2 já coletou continua na base.
@@ -29,8 +31,10 @@ crédito privado e Tesouro ficam para depois. O que o Passo 2 já coletou contin
    crédito privado, Tesouro e renda variável. Coletadas, mas fora do foco atual
 3. ✅ Universo dos emissores de CDB e cobertura "X de N" (`coleta/bcb.py`,
    `relatorios/cobertura_cdb.py`)
-4. Fechar as lacunas do CDB fora do Open Finance: canais próprios dos emissores (apps e sites),
-   prateleiras públicas de corretoras (ex.: terceiros da XP) e promoções com as letras miúdas
+4. Fechar as lacunas do CDB fora do Open Finance. Feito: fontes públicas varridas, as 68 lacunas
+   classificadas com evidência (`cobertura/lacunas_cdb.csv`) e o coletor das prateleiras
+   públicas (`coleta/prateleiras.py`). Falta a camada com login: as prateleiras completas das
+   corretoras, nas contas do usuário
 5. Relatório "anunciado × praticado" (CDB)
 6. Motor de taxa efetiva, com testes
 7. Página mínima: ranking e calculadora
@@ -100,8 +104,8 @@ do app do próprio emissor só aparecem quando o conglomerado dele publica renda
 | o conglomerado publica renda fixa, mas sem CDB deste emissor | 6 | 9,7 | Banco Nacional, BESA e Sistema (BTG); Mercantil de Investimentos (o endpoint do Mercantil falha) |
 
 A maior parte do saldo "fora do Open Finance" está em bancos estrangeiros de atacado e em bancos
-de montadora. Provavelmente é captação institucional, sem oferta ao varejo, mas isso ainda será
-conferido um a um no Passo 4.
+de montadora. O Passo 4 conferiu um a um (seção seguinte): 11 declaram no próprio site que não
+atendem pessoa física.
 
 **CNPJ do emissor errado na fonte.** 10.109 linhas de CDB trazem um CNPJ de emissor que não é de
 uma instituição que pode emitir CDB:
@@ -127,6 +131,58 @@ Dois casos chamam atenção:
   distribuidores e canal próprio;
 - `cobertura/cdb_cnpj_nao_reconhecidos.csv`: cada CNPJ declarado fora do universo e como foi
   resolvido.
+
+## Lacunas do CDB fora do Open Finance (Passo 4, 16/12/2026)
+
+**Onde mais procurar CDB por emissor, sem login.** Fontes públicas checadas:
+- **B3:** os arquivos públicos de estoque e de registro trazem o CDB só agregado por tipo de
+  instrumento, sem emissor. O cadastro de instrumentos, com um registro por título, emissor e
+  taxa, cobre LF, CRA, CRI, debênture e COE, mas não CDB.
+- **Agregadores:** Yubb e Meelion têm boa parte do que falta (a Meelion mostra cerca de 800 CDBs
+  do dia, de 24 distribuidores). Mas os termos de uso dos dois proíbem a coleta automática ou o uso
+  dos dados para alimentar comparador, ranking ou agregador. **Não são usados.** TradeMap e AUVP
+  Analítica também agregam e também não são usados; a TradeMap diz que usa os dados do Open
+  Finance, que este projeto já coleta.
+- **Prateleiras das corretoras:** quase todas exigem login. Genial, Rico, C6 e Paraná Banco têm
+  páginas de marketing sem lista de ofertas. A Órama redireciona para o BTG e a Toro, para a
+  Santander Corretora. Os endereços de renda fixa de Guide, XP, Ágora e Agibank deram 404. A
+  exceção é a **Nova Futura**: a página de renda fixa mostra 10 ofertas em destaque sem login, e a
+  lista completa (mais de 200 produtos) fica no portal. É a primeira fonte de
+  `coleta/prateleiras.py`, com emissor, taxa, vencimento (mês e ano), aplicação mínima e FGC.
+- **Open Finance com falha:** o certificado do servidor do Mercantil venceu em 12/12/2026, e a
+  Midway bloqueia no firewall (HTTP 403). Nenhum dos dois foi contornado.
+
+**Classificação das lacunas.** `cobertura/lacunas_cdb.csv` é mantido à mão. Para cada emissor sem
+CDB no Open Finance, traz a classe, a URL da evidência, o que a página mostra e a data. O relatório
+de cobertura lê o arquivo e avisa quando uma classificação vence (o emissor passou a aparecer).
+
+| Classe | Emissores | R$ bi | O que quer dizer | Exemplos |
+|---|---|---|---|---|
+| `sem_oferta_varejo` | 11 | 55,4 | o próprio site declara que não atende pessoa física | J.P. Morgan, Bank of America, HSBC, Deutsche, Scotiabank, Morgan Stanley |
+| `grupo_sem_cdb_no_varejo` | 5 | 9,7 | indício: o grupo publica a prateleira completa no OF, sem CDB deste emissor | Banco Nacional, BESA, Sistema e Pan Financeira (BTG); Digio (Bradesco) |
+| `so_lca_lci_no_varejo` | 7 | 16,7 | indício: no varejo aparece só com LCA/LCI | Sicredi, Sicoob, BRDE, John Deere |
+| `varejo_canal_proprio` | 8 | 37,8 | vende CDB à pessoa física no canal próprio, sem taxa pública | Banestes, Banpará, Banese, Santinvest, HS Financeira |
+| `indeterminado` | 36 | 46,9 | ainda sem evidência (site fora do ar, certificado inválido, sem produto de investimento à vista) | Inbursa, BNP Paribas, Banco da Amazônia, MUFG, bancos de montadora |
+| `varejo_via_distribuidor` | 1 | 0,01 | oferta pública num distribuidor: hoje coberta pela oferta do dia | Valor SCFI (Nova Futura) |
+
+**Resultado:**
+
+| | Emissores | Saldo de depósito a prazo |
+|---|---|---|
+| N: captam depósito a prazo | 181 | R$ 3.961,1 bi |
+| Mapeados: CDB no Open Finance (113) ou numa oferta do dia coletada (1) | 114 de 181 (63%) | 95,8% |
+| N de varejo: N sem as 23 que declaram, ou têm indício, que não vendem CDB à pessoa física | 158 | R$ 3.879,3 bi |
+| **Mapeados no varejo** | **114 de 158 (72%)** | **97,8%** |
+
+"Mapeado" ainda quer dizer só que há pelo menos um CDB visível do emissor. A oferta do dia
+completa, com vencimento, mínimo e taxa de hoje, está nas prateleiras das corretoras, e quase
+todas exigem login.
+
+**O que falta para 100%:**
+- as prateleiras completas das corretoras e dos bancos, na camada com login (contas do usuário);
+- os 8 emissores que vendem CDB só no canal próprio, sem taxa pública: exigem conta no banco;
+- os 36 indeterminados: as prateleiras com login mostram emissores de terceiros e devem resolver
+  parte deles.
 
 ## Cobertura do coletor do Open Finance (15/12/2026)
 
@@ -200,7 +256,7 @@ público (`data.directory.openbankingbrasil.org.br/participants`) lista 104 orga
 As falhas foram do Mercantil (certificado vencido, 2 famílias) e da Midway (HTTP 403). O Banco do
 Nordeste, que falhou em 15/12 com erro 500, voltou a responder.
 
-**Demais fontes: 6 de 6 OK.**
+**Demais fontes: 7 de 7 OK.**
 
 | Fonte | Uso | Frescor no teste |
 |---|---|---|
@@ -210,6 +266,7 @@ Nordeste, que falhou em 15/12 com erro 500, voltou a responder.
 | BCB IF.data, cadastro | segmento (S1 a S5) e conglomerado | trimestre 2026-09 |
 | BCB IF.data, depósitos a prazo (relatório Passivo) | quem capta a prazo e quanto | trimestre 2026-09 |
 | FGC, associadas | — | a lista é um painel do Power BI, sem dado aberto; não é usada |
+| Nova Futura, página de renda fixa | ofertas do dia, sem login (só os destaques) | 16/12/2026: 10 ofertas |
 
 A API do IF.data é lenta às vezes: no teste de 16/12, o cadastro levou 5 minutos para responder.
 
@@ -228,5 +285,6 @@ uv run python -m coleta.openfinance                      # coleta do dia, todas 
 uv run python -m coleta.openfinance --familias bank-fixed-incomes   # só renda fixa bancária (CDB)
 uv run python -m coleta.openfinance --sem-baixar         # recarrega a base do bruto do dia, sem rede
 uv run python -m coleta.bcb                              # universo do BCB: instituições + IF.data
+uv run python -m coleta.prateleiras                      # ofertas do dia nas prateleiras públicas
 uv run python -m relatorios.cobertura_cdb                # cobertura dos CDBs ("X de N") + CSVs
 ```

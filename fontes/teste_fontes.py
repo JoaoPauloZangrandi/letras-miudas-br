@@ -9,7 +9,8 @@ Dois grupos:
                 descobertos no diretório de participantes. Sem login e sem consentimento:
                 são dados abertos regulados. Uma requisição por endpoint.
   CANDIDATAS    demais fontes: CDI (BCB/SGS), Tesouro Direto, instituições em funcionamento
-                (BCB), cadastro e depósitos a prazo do IF.data (BCB) e lista do FGC.
+                (BCB), cadastro e depósitos a prazo do IF.data (BCB), lista do FGC e a
+                prateleira pública da Nova Futura (destaques de renda fixa).
 """
 import json
 import time
@@ -155,6 +156,17 @@ def fgc():
     return "página de associadas responde", None, aviso
 
 
+def novafutura_destaques():
+    """Prateleira pública da Nova Futura (passo 4): linhas da tabela de ofertas em destaque."""
+    r = get("https://www.novafutura.com.br/renda-fixa")
+    r.raise_for_status()
+    linhas = r.text.count('role="row"') - 1  # menos o cabeçalho
+    if linhas < 5:
+        raise RuntimeError(f"só {linhas} linhas na tabela de destaques (a página mudou?)")
+    aviso = "só os destaques (a lista completa fica no portal, com login)"
+    return f"{linhas} ofertas em destaque, sem login", None, aviso
+
+
 CANDIDATAS = [
     ("CDI diário (BCB SGS)", cdi),
     ("Tesouro Direto (taxas)", tesouro),
@@ -162,6 +174,7 @@ CANDIDATAS = [
     ("IF.data cadastro (BCB)", ifdata_cadastro),
     ("IF.data depósitos a prazo (BCB)", ifdata_deposito_prazo),
     ("FGC associadas", fgc),
+    ("Nova Futura, destaques de renda fixa", novafutura_destaques),
 ]
 
 

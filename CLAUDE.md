@@ -7,8 +7,18 @@
   ("X de N", quantos faltam, por quê). Interface e UX são secundárias.
 - **Foco atual (desde 16/12/2026): só CDB, até cobrir 100% desse universo** (medido por
   `relatorios/cobertura_cdb.py`). Nada de trabalho novo em outros produtos antes disso.
-- Restrições: **custo zero** e **nada que exija login** em site ou app de instituição. A coleta
-  é educada: sequencial, com pausa curta e User-Agent do projeto.
+- Restrições: **custo zero**. A coleta é educada: sequencial, com pausa curta e User-Agent do
+  projeto.
+- **Login (desde 16/12/2026): permitido, com regras.** O objetivo é mapear todos os CDBs do
+  mercado, mesmo os que só aparecem logado. Regras:
+  - só com contas do próprio usuário, e quem faz o login é ele, na sessão do navegador dele;
+  - credenciais nunca no chat nem no repositório (no máximo em `.env`);
+  - nada de burlar CAPTCHA, 2FA ou antirrobô, nem criar conta com dado falso;
+  - só leitura de prateleira: nenhuma aplicação, resgate ou operação.
+  Esgotar antes as fontes públicas (página aberta, API aberta, dado regulatório).
+- **Ler os termos de uso e o robots.txt de uma fonte nova antes de coletar.** Agregadores cujos
+  termos proíbem coleta ou uso para comparador (Yubb, Meelion; conferido em 16/12/2026) não são
+  fonte.
 - Dados em `dados/` (fora do git): bruto diário em `raw/AAAA-MM-DD/` e base `letras.duckdb`.
 - Stack: Python + uv + requests + truststore + DuckDB (o pytest entra com o motor de taxa
   efetiva). Evitar dependência nova sem necessidade.
