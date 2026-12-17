@@ -31,8 +31,7 @@ import duckdb
 
 from coleta.openfinance import BASE, RAIZ
 from motor.parametros import para_o_painel
-from relatorios.cobertura_cdb import (SEGMENTOS_CDB, SISTEMA_COOPERATIVO, assinatura_nome, cnpj8,
-                                      resolve_por_nome)
+from relatorios.cobertura_cdb import SEGMENTOS_CDB, assinatura_nome, cnpj8, resolve_por_nome
 
 MODELO = RAIZ / "painel" / "modelo.html"
 MOTOR = RAIZ / "painel" / "motor.js"
@@ -103,6 +102,10 @@ def alertas(emissor_cnpj, indexador, tip, tmin, tmax, f, soma_ops):
             a.append("taxa máxima publicada é zero")
         if tmin and tmax and tmin > tmax > 0:
             a.append("taxa mínima maior que a máxima")
+        elif tmin and tmax and tmin > 0 and any(v and v > 0 and not tmin - 1e-9 <= v <= tmax + 1e-9 for v in f):
+            # ex.: a Caixa reparte o produto em linhas com mínima e máxima próprias e repete nelas as
+            # mesmas 4 faixas; a típica tirada das faixas pode cair fora da mínima e da máxima da linha
+            a.append("faixa com taxa fora da mínima e da máxima publicadas")
     if tip is not None:
         if indexador in POR_INDICE and not TAXA_VALIDA[0] <= tip <= TAXA_VALIDA[1]:
             a.append(f"taxa típica fora da escala de % do índice ({TAXA_VALIDA[0]:.0%} a {TAXA_VALIDA[1]:.0%})")
@@ -146,22 +149,22 @@ def resolvedor(universo, indice, cad):
         c = cnpj8(cnpj)
         if c in universo:
             return c, ""
+        info = cad.get(c) or {}
+        if info.get("situacao") == "LE":  # antes do nome: o CDB de banco liquidado não pode virar de outro banco
+            return c, "emissor em liquidação extrajudicial"
         por_nome = resolve_por_nome(nome, indice)
         if por_nome:
             return por_nome, ""
-        info = cad.get(c) or {}
-        if info.get("situacao") == "LE":
-            return c, "emissor em liquidação extrajudicial"
         if info:
             return c, "o CNPJ informado não é de banco ou financeira em funcionamento"
         return c, "emissor não encontrado no cadastro do BCB"
 
     def grupo(c):
-        c = SISTEMA_COOPERATIVO.get(c, c)
+        """Conglomerado prudencial do próprio emissor (a chave do FGC); sem conglomerado, a raiz do CNPJ."""
         return (cad.get(c) or {}).get("cong") or c
 
     def nome_grupo(c):
-        info = cad.get(SISTEMA_COOPERATIVO.get(c, c)) or {}
+        info = cad.get(c) or {}
         lider = cad.get(cnpj8(info.get("lider"))) if info.get("lider") else None
         return (lider or info or {}).get("nome") or universo.get(c) or c
 

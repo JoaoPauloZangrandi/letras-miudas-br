@@ -141,7 +141,7 @@ Ficam de fora:
   prefixado e as taxas ficam entre 9,4% e 15,2% ao ano (Safra 14 com "PRE", Caixa 8 com
   "Prefixado"). Viram prefixado, e o detalhe mostra o que foi publicado. Os 16 "PREFIXED" do Itaú
   (todos PJ, com taxas de 99% a 103%, cara de % do CDI) continuam "OUTROS".
-- **Alertas do dado publicado:** 1.150 dos 12.958 registros. Cada alerta aparece na linha, que
+- **Alertas do dado publicado:** 1.170 dos 12.958 registros. Cada alerta aparece na linha, que
   vai para depois das demais no ranking e fica fora do simulador. São eles:
   - **Todas as taxas zeradas:** 861 (Inter 840, Itaú 17, Santander 4).
   - **Mínima e máxima zeradas com 100% numa faixa só:** 135 no BTG Banking. Destes, 105 são IPCA,
@@ -154,7 +154,10 @@ Ficam de fora:
   - **% das operações em outra escala:** 3, que somam 4 ou 100 em vez de 1 (InfinitePay 2,
     Sicoob 1). O painel normaliza para mostrar.
   - **Mínima maior que a máxima:** 3 (Mercantil, Bradesco e Itaú).
-- **No simulador:** 1.620 registros (1.039 combinações) de 105 emissores. Os 50 que saíram por
+  - **Faixa fora da mínima e da máxima da própria linha:** 22 (Caixa 20, Itaú 1, Sisprime 1). A
+    Caixa reparte o produto em linhas com mínima e máxima próprias (93,5% a 95,1% do CDI, 95,1% a
+    96,8%...) e repete nelas as mesmas 4 faixas, então a típica tirada das faixas não é a da linha.
+- **No simulador:** 1.616 registros (1.035 combinações) de 105 emissores. Os 54 que saíram por
   alerta tinham taxa típica de no máximo 106% do CDI, então os planos dos exemplos não mudam.
 
 É uma simulação informativa, não uma recomendação de investimento.
@@ -403,7 +406,49 @@ Outras lacunas:
 - Os pré-fixados (10.614) se concentram em XP, Rico, Monte Bravo e Itaú.
 - O % de operações das 4 faixas nem sempre soma 1.
 - Uma linha usa "Diário" no lugar do valor padrão "DIARIA".
-- O BTG publicou 1 CRI, 1 CRA e 1 debênture na família de renda fixa bancária, que é a errada.
+- O BTG publicou 1 CRI, 1 CRA e 1 debênture na família de renda fixa bancária, que é a errada
+  (nas duas marcas, BTG Banking e BTG Investimentos). Não são CDB e não entram no painel.
+- **Registros repetidos:** vários endpoints repetem registros idênticos na mesma resposta (em
+  17/12/2026: Banco XP 3.029, Rico 348, Inter 273, BTG 186, Monte Bravo 185, os espelhos de XP e
+  BTG com o mesmo número, e mais 6 com até 22). A repetição é da fonte: volta igual com outro tamanho de página. A base guarda tudo, a
+  contagem de registros do painel inclui as repetições e as combinações não.
+- **Inter:** o total muda ao longo do dia (888 em 15/12, 897 em 16/12, 911 às 14h de 17/12 e 884
+  numa releitura mais tarde no mesmo dia), e a paginação de 25 dele não é estável (duas leituras
+  seguidas trazem conjuntos diferentes). Com página de 1.000 vem tudo de uma vez, e é o que o
+  coletor usa. Como todas as taxas do Inter vêm zeradas, isso não muda o simulador.
+
+## Auditoria da base (17/12/2026)
+
+Os scripts de `auditoria/` refazem cada tabela por um caminho independente do código do projeto
+e comparam o resultado com a base: qualquer diferença aparece como problema. Em 17/12/2026,
+**nenhuma divergência**.
+
+| Script | O que confere | Resultado em 17/12/2026 |
+|---|---|---|
+| `audita_bruto.py` | bruto do Open Finance → `of_rfb`, coluna a coluna, em todos os dias; `of_cobertura`, espelhos e `of_rfb_unico` | 26.725, 26.738 e 26.749 registros (15, 16 e 17/12), 0 diferenças |
+| `audita_api.py` (rede, ~5 min) | baixa de novo os 44 endpoints de renda fixa bancária, com página de 100, e compara com o bruto do dia | 43 de 44 iguais, inclusive nas repetições; o Inter mudou no meio do dia (acima) |
+| `audita_emissores.py` | CNPJ e nome de cada emissor contra o cadastro do BCB, correções pelo nome e grupo do FGC | as 7 correções pelo nome conferem; 113 de 113 emissores no conglomerado prudencial próprio |
+| `audita_bcb.py` (rede) | tabelas do BCB e do IF.data contra o bruto e contra a API; unidades (reais; Basileia em fração) | 0 diferenças |
+| `audita_cdi.py` (rede) | CDI contra o bruto, a API (SGS 4389), a série diária (SGS 12) e a meta Selic (SGS 432) | 13,65% em 16/12, 0 diferenças |
+| `audita_painel.py` | refaz do zero o catálogo do painel e compara com os dados embutidos em `dados/painel.html` | 8.039 de 8.039 linhas iguais; resumo, emissores e conglomerados iguais |
+| `audita_outras.py` | fundos e tarifas (bruto → tabela), cobertura das outras famílias e `cobertura_cdb` | 0 diferenças |
+| `audita_ofertas.py` | cada oferta das prateleiras contra o texto da página guardada no bruto | 47 de 47 |
+
+As regras de `motor/parametros.py` foram conferidas de novo nas fontes oficiais em 17/12/2026 e
+batem: IR (Lei 11.033, art. 1º), IOF (Decreto 6.306, art. 32 e anexo) e limites do FGC.
+
+O que a auditoria corrigiu no painel (sem mudar nenhum plano dos exemplos):
+- **Grupo do FGC do Banco Sicoob e do Banco Sicredi:** o painel trocava esses bancos pela
+  Confederação do sistema, que não tem conglomerado. Agora usa o conglomerado prudencial do
+  próprio banco. Hoje não muda nada, porque nenhum dos dois aparece como emissor de CDB.
+- **Banco em liquidação:** o CNPJ em liquidação passa a ser conferido antes do nome, para que o
+  CDB de um banco liquidado não vire, por nome parecido, CDB de outro banco. Hoje não muda nada.
+- **Alerta novo**, faixa fora da mínima e da máxima: 22 registros. Quatro CDBs da Caixa a 94%
+  do CDI saíram do simulador.
+
+Dúvida que fica: 2 CDBs no Itaú informam como emissor o CNPJ 10608405, que não está no cadastro do
+BCB, com o nome "BARI". O painel usa o Banco Bari. O outro Bari do cadastro, a companhia
+hipotecária, é do mesmo conglomerado prudencial, então o grupo do FGC sai igual nos dois casos.
 
 ## Resultado do teste de fontes (16/12/2026)
 
@@ -459,6 +504,7 @@ uv run python -m relatorios.cobertura_cdb                # cobertura dos CDBs ("
 uv run python -m coleta.cdi                              # CDI do BCB (SGS 4389)
 uv run python -m relatorios.painel                       # gera dados/painel.html (abre no navegador)
 uv run pytest                                            # testes do motor e do gerador do painel (precisa do Node)
+uv run python auditoria/audita_bruto.py                  # auditoria da base (um script por camada; ver "Auditoria da base")
 uv run python atualizar.py                               # rodada diária: Open Finance (CDB) + BCB/IF.data + CDI + painel
 powershell -File configurar_tarefa.ps1                   # registra a tarefa diária do Windows (8h)
 ```
