@@ -551,7 +551,7 @@
         tile("Registros de CDB", NF0.format(R.linhas), `${NF0.format(R.pf)} para pessoa física; ${NF0.format(R.combinacoes)} combinações distintas`),
         tile("Distribuidores", NF0.format(R.distribuidores), "marcas que publicam CDB"),
         tile("Emissores identificados", NF0.format(R.emissores), "no cadastro do BCB, em funcionamento"),
-        tile("No simulador", NF0.format(R.combinacoes_simulaveis), `combinações de ${NF0.format(R.emissores_simulaveis)} emissores (PF, % do CDI, taxa válida)`)),
+        tile("No simulador", NF0.format(R.combinacoes_simulaveis), `combinações de ${NF0.format(R.emissores_simulaveis)} emissores (PF, % do CDI, com operação no mês, taxa válida)`)),
       U ? el("p", { class: "nota", text: `Universo: ${NF0.format(U.no_of)} de ${NF0.format(U.n)} instituições que captam depósito a prazo têm CDB no Open Finance (${pct(U.saldo_no_of / U.saldo_n)} do saldo de depósito a prazo), pelo relatório de cobertura de ${dataBR(U.data_of)}.` }) : null));
 
     const dist = el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Distribuidor (marca)" }), el("th", { class: "num", text: "Registros de CDB" }),

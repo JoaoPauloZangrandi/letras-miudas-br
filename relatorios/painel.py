@@ -263,7 +263,7 @@ def main():
     print(f"  {resumo['linhas']} registros de CDB ({resumo['pf']} para pessoa física) em "
           f"{resumo['combinacoes']} combinações distintas; {resumo['distribuidores']} distribuidores, "
           f"{resumo['emissores']} emissores identificados")
-    print(f"  no simulador (PF, % do CDI, emissor em funcionamento, taxa válida): {resumo['simulaveis']} "
+    print(f"  no simulador (PF, % do CDI, emissor em funcionamento, com operação no mês, taxa válida): {resumo['simulaveis']} "
           f"registros ({resumo['combinacoes_simulaveis']} combinações) de {resumo['emissores_simulaveis']} emissores")
     print(f"  sem taxa publicada: {resumo['sem_taxa']}; fora do simulador por emissor: "
           f"{sum(f['linhas'] for f in resumo['fora_do_simulador'])} linhas")

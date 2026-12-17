@@ -88,9 +88,12 @@ Entram no simulador os CDBs que atendem a todas estas condições:
 
 Ficam de fora:
 - **Sem taxa nenhuma:** 864 registros. O Inter publica todos os 842 CDBs dele com as taxas zeradas.
-- **Emissor que não dá para usar:** 92 registros.
-  - Bancos em liquidação extrajudicial que ainda aparecem no Itaú: Pleno, Simpala, Will e Master.
-  - CNPJ que não é de emissor: o Nubank informa a Nu Pagamentos, que é instituição de pagamento.
+- **Emissor que não dá para usar:** 92 registros, todos listados na aba de cobertura.
+  - 40 de bancos em liquidação extrajudicial (Pleno, Simpala, Will e Master), 39 deles no Itaú.
+  - 25 com o CNPJ de quem não é banco ou financeira em funcionamento: instituição de pagamento,
+    distribuidora, cooperativa. O Nubank, por exemplo, informa a Nu Pagamentos.
+  - 27 com um CNPJ que não está no cadastro do BCB, 25 deles no Itaú, com nomes abreviados
+    ("CARREFOU", "PAGMENOS", "MERCADO LIVRE CFI").
 - **Sem operação no mês:** linhas que só trazem mínima e máxima. A Neon, por exemplo, publicou
   207% do CDI sem nenhuma operação nas faixas em 11/2026.
 - **Prefixados e IPCA+:** aparecem no ranking, mas compará-los exige a curva de juros.
