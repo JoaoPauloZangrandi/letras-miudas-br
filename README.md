@@ -42,7 +42,8 @@ base.
 5. ✅ Painel do CDB no Open Finance (17/12/2026): simulador de migração, ranking com o praticado
    (mínima, típica e máxima) e cobertura. Motor com testes (`painel/motor.js`, `tests/`), regras
    conferidas na fonte (`motor/parametros.py`) e CDI do BCB (`coleta/cdi.py`)
-6. ✅ Rodada diária automática (17/12/2026): `atualizar.py` (Open Finance + CDI + painel) na
+6. ✅ Rodada diária automática (17/12/2026): `atualizar.py` (Open Finance + cadastro do BCB e
+   IF.data + CDI + painel) na
    tarefa `letras-miudas-atualizar` do Windows, às 8h (`configurar_tarefa.ps1`)
 7. Pré e IPCA+ no simulador, comparados pela curva de juros (hoje só entram no ranking)
 8. Letras miúdas das promoções (teto, "só conta nova") ao lado do praticado: as vitrines do
@@ -85,7 +86,8 @@ Entram no simulador os CDBs que atendem a todas estas condições:
 - são para pessoa física;
 - pagam % do CDI (o "DI" de alguns bancos conta como CDI);
 - o emissor está em funcionamento no cadastro do BCB;
-- a taxa típica vem das operações do mês e fica entre 50% e 300% do CDI.
+- a taxa típica vem das operações do mês e fica entre 50% e 300% do CDI;
+- o dado publicado não tem problema (desde 17/12; ver "Detalhes de cada CDB", abaixo).
 
 Ficam de fora:
 - **Sem taxa nenhuma:** 864 registros. O Inter publica todos os 842 CDBs dele com as taxas zeradas.
@@ -122,6 +124,38 @@ Ficam de fora:
   - o IOF não é calculado (o painel avisa quando o resgate cai antes do 30º dia).
 - **Regras:** IR, IOF e FGC estão em `motor/parametros.py`, cada uma com a fonte oficial e a data
   em que foi conferida.
+
+**Detalhes de cada CDB (coleta de 17/12/2026, praticado em 11/2026):**
+- **Botão "Detalhes" no ranking:** mostra tudo o que o Open Finance publica da linha:
+  - mínima, típica e máxima, e as 4 faixas com a % das operações de cada uma;
+  - a informação adicional do indexador;
+  - vencimento, carência, resgate, aplicação mínima e público;
+  - o link do distribuidor (só 14 dos 36 distribuidores publicam um).
+- **Saúde do emissor** (`coleta.bcb`, IF.data de 09/2026):
+  - do emissor: tipo de instituição, segmento prudencial (S1 a S5) e depósito a prazo captado;
+  - do conglomerado prudencial, o mesmo do limite do FGC: Índice de Basileia, ativo total,
+    patrimônio líquido e captações (relatório Resumo).
+  Cobre os 101 conglomerados do painel. Basileia e ativo aparecem também embaixo do emissor, no
+  ranking e no plano. É o dado contábil do trimestre, não uma nota de risco.
+- **Indexador reclassificado:** 22 registros vêm como "OUTROS", mas a informação adicional diz
+  prefixado e as taxas ficam entre 9,4% e 15,2% ao ano (Safra 14 com "PRE", Caixa 8 com
+  "Prefixado"). Viram prefixado, e o detalhe mostra o que foi publicado. Os 16 "PREFIXED" do Itaú
+  (todos PJ, com taxas de 99% a 103%, cara de % do CDI) continuam "OUTROS".
+- **Alertas do dado publicado:** 1.150 dos 12.958 registros. Cada alerta aparece na linha, que
+  vai para depois das demais no ranking e fica fora do simulador. São eles:
+  - **Todas as taxas zeradas:** 861 (Inter 840, Itaú 17, Santander 4).
+  - **Mínima e máxima zeradas com 100% numa faixa só:** 135 no BTG Banking. Destes, 105 são IPCA,
+    o que daria IPCA + 100% ao ano.
+  - **Taxa típica fora da escala do indexador:**
+    - IPCA ou prefixado acima de 50% ao ano: os 105 do BTG, 19 do Itaú e 1 do BV;
+    - % do CDI fora de 50% a 300%: 88. Abaixo de 50% estão Neon 34, Itaú 28, Stone 10 e outros;
+      acima de 300%, XP e Rico com 9.
+  - **% das operações que não fecha 100%:** 41 (XP e Rico 26, Azimut 6, Monte Bravo 5, Itaú 4).
+  - **% das operações em outra escala:** 3, que somam 4 ou 100 em vez de 1 (InfinitePay 2,
+    Sicoob 1). O painel normaliza para mostrar.
+  - **Mínima maior que a máxima:** 3 (Mercantil, Bradesco e Itaú).
+- **No simulador:** 1.620 registros (1.039 combinações) de 105 emissores. Os 50 que saíram por
+  alerta tinham taxa típica de no máximo 106% do CDI, então os planos dos exemplos não mudam.
 
 É uma simulação informativa, não uma recomendação de investimento.
 
@@ -342,8 +376,8 @@ Safra (685) e XP (626).
 
 | Lacuna | Renda fixa bancária | Fundos |
 |---|---|---|
-| Bradesco e Ágora: o servidor ignora a paginação e sempre devolve a página 1 | faltam 119 + 5 | faltam 434 + 183 |
-| Mercantil: certificado do servidor vencido | sem acesso | sem acesso |
+| Bradesco e Ágora: o servidor ignora a paginação e sempre devolve a página 1. Em 17/12, a página 2 (o próprio links.next), a última página, o pedido sem cache e os parâmetros em outra ordem devolveram os mesmos 25 registros | faltam 119 + 5 | faltam 434 + 183 |
+| Mercantil: certificado do servidor vencido em 15/12 | resolvido: responde desde 16/12 (4 de 4) | sem acesso em 15/12 (não testado de novo) |
 | Midway: o servidor recusa (HTTP 403) | sem acesso | — |
 | ASA e Guanabara: publicam só os dados fictícios do exemplo da especificação ("Organização A1") | sem dado real | sem dado real |
 | Clear e modalmais: declaram 1 fundo e entregam 0 | — | faltam 1 + 1 |
@@ -397,6 +431,7 @@ voltou a responder. O Banco do Nordeste, que falhou em 15/12 com erro 500, tamb�
 | BCB, instituições em funcionamento (Olinda) | universo do CDB | atualização diária: 153 bancos e 702 sociedades |
 | BCB IF.data, cadastro | segmento (S1 a S5) e conglomerado | trimestre 2026-09 |
 | BCB IF.data, depósitos a prazo (relatório Passivo) | quem capta a prazo e quanto | trimestre 2026-09 |
+| BCB IF.data, resumo (relatório 1, por conglomerado) | saúde do emissor no painel: ativo, captações, PL e Índice de Basileia | trimestre 2026-09 (testado em 17/12) |
 | FGC, associadas | — | a lista é um painel do Power BI, sem dado aberto; não é usada |
 | Nova Futura, página de renda fixa | ofertas do dia, sem login (só os destaques) | 16/12/2026: 10 ofertas |
 | Vitrines dos emissores (`fontes/vitrines_emissores.csv`) | ofertas do dia no site do próprio emissor | 16/12/2026: 6 de 9 com taxa; BV, Guanabara e BMG responderam 403 depois de várias leituras no dia |
@@ -423,8 +458,8 @@ uv run python -m fontes.varre_sites_emissores            # varre os sites dos em
 uv run python -m relatorios.cobertura_cdb                # cobertura dos CDBs ("X de N") + CSVs
 uv run python -m coleta.cdi                              # CDI do BCB (SGS 4389)
 uv run python -m relatorios.painel                       # gera dados/painel.html (abre no navegador)
-uv run pytest                                            # testes do motor do simulador (precisa do Node)
-uv run python atualizar.py                               # rodada diária: Open Finance (CDB) + CDI + painel
+uv run pytest                                            # testes do motor e do gerador do painel (precisa do Node)
+uv run python atualizar.py                               # rodada diária: Open Finance (CDB) + BCB/IF.data + CDI + painel
 powershell -File configurar_tarefa.ps1                   # registra a tarefa diária do Windows (8h)
 ```
 A rodada diária grava o log em `atualizacao.log`. A tarefa `letras-miudas-atualizar` roda só com

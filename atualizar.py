@@ -1,4 +1,4 @@
-"""Rodada diária do painel: Open Finance (CDB) + CDI + painel.
+"""Rodada diária do painel: Open Finance (CDB) + cadastro do BCB e IF.data + CDI + painel.
 
 Feita para a tarefa agendada do Windows (`configurar_tarefa.ps1`), que chama este arquivo com o
 `pythonw.exe` do projeto, sem janela. Também roda à mão: `uv run python atualizar.py`.
@@ -23,6 +23,9 @@ LOG = RAIZ / "atualizacao.log"
 PY = RAIZ / ".venv" / "Scripts" / "python.exe"
 PASSOS = [
     ("Open Finance, CDB", ["-m", "coleta.openfinance", "--familias", "bank-fixed-incomes"]),
+    # cadastro do BCB (quem está em funcionamento ou em liquidação) e IF.data (conglomerado e saúde
+    # do emissor): sem isso, um banco liquidado continuaria no simulador
+    ("cadastro do BCB e IF.data", ["-m", "coleta.bcb"]),
     ("CDI do BCB", ["-m", "coleta.cdi"]),
     ("painel", ["-m", "relatorios.painel"]),
 ]

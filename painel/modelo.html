@@ -98,6 +98,18 @@
   #tooltip strong { display: block; font-size: 13px; }
   ul.lista { margin: 4px 0 0; padding-left: 18px; }
   ul.lista li { margin: 4px 0; }
+  a { color: var(--s1); }
+  td.botoes { white-space: nowrap; }
+  td.botoes button + button { margin-left: 6px; }
+  tr.detalhe > td, tbody tr.detalhe:hover > td { background: var(--page); padding: 12px 12px 16px; }
+  .detalhe-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 28px; }
+  .detalhe-grade h3 { font-size: 12px; font-weight: 600; color: var(--ink-2); margin: 0 0 6px; }
+  .detalhe-grade dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 0; }
+  .detalhe-grade dt { color: var(--ink-2); }
+  .detalhe-grade dd { margin: 0; overflow-wrap: anywhere; }
+  .faixas-op { display: grid; grid-template-columns: max-content minmax(30px, 1fr) max-content; gap: 4px 8px; align-items: center; margin-top: 4px; max-width: 320px; }
+  .faixas-op .medidor { width: 100%; margin: 0; }
+  .icone-alerta { color: var(--warn); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -192,7 +204,7 @@
       </div>
       <p class="rotulo" id="r-contagem"></p>
       <div class="tabela"><table id="ranking"></table></div>
-      <p class="nota">Taxas praticadas no mês anterior (M-1), não ofertas de hoje. A faixa mostra a menor e a maior taxa praticada; o ponto é a típica (mediana das operações). Linhas iguais em tudo, vendidas por mais de um distribuidor, aparecem uma vez com todos eles.</p>
+      <p class="nota">Taxas praticadas no mês anterior (M-1), não ofertas de hoje. A faixa mostra a menor e a maior taxa praticada; o ponto é a típica (mediana das operações). Linhas iguais em tudo, vendidas por mais de um distribuidor, aparecem uma vez com todos eles. "Detalhes" abre todos os campos que o Open Finance publica (as 4 faixas de taxa com a % das operações, a informação adicional do indexador, o link do distribuidor) e a saúde do emissor pelo IF.data do BCB.</p>
     </div>
   </section>
 
@@ -237,6 +249,10 @@
   const curto = (k) => (Number.isInteger(Math.round(k * 10) / 10) ? NF0 : NF1).format(k);
   const brlCurto = (v) => Math.abs(v) >= 1e6 ? "R$ " + curto(v / 1e6) + " mi" : Math.abs(v) >= 1e3 ? "R$ " + curto(v / 1e3) + " mil" : "R$ " + NF0.format(v);
   const pct = (v) => { const x = v * 100; return (Math.abs(x - Math.round(x)) < 0.05 ? NF0.format(Math.round(x)) : NF1.format(x)) + "%"; };
+  const pct1 = (v) => NF1.format(v * 100) + "%";
+  const brlGrande = (v) => v == null ? "—" : Math.abs(v) >= 1e9 ? "R$ " + NF1.format(v / 1e9) + " bi" : Math.abs(v) >= 1e6 ? "R$ " + NF1.format(v / 1e6) + " mi" : brl0(v);
+  const raizCnpj = (c) => /^\d{8}$/.test(c || "") ? c.replace(/^(\d{2})(\d{3})(\d{3})$/, "$1.$2.$3") : (c || "—");
+  const PUBLICO_TXT = { PF: "pessoa física", PJ: "pessoa jurídica" };
   function taxaTxt(r, idx) {
     if (r == null) return "—";
     if (idx === "CDI") return pct(r) + " do CDI";
@@ -256,9 +272,19 @@
     const o = {};
     C.campos.forEach((c, j) => { const v = l[j]; o[c] = C.textos[c] && v !== null ? C.textos[c][v] : v; });
     o.chave = [o.dist, o.emissor, o.indexador, o.taxaTip, o.taxaMin, o.taxaMax, o.prazo, o.carencia, o.resgate, o.valorMin, o.publico].join("|");
-    o.simulavel = o.publico === "PF" && o.indexador === "CDI" && !o.status && o.fonteTip === "mediana das operações" && o.taxaTip >= TMIN && o.taxaTip <= TMAX;
+    o.simulavel = o.publico === "PF" && o.indexador === "CDI" && !o.status && o.fonteTip === "mediana das operações" && o.taxaTip >= TMIN && o.taxaTip <= TMAX && !o.alerta;
     return o;
   });
+  // saúde do emissor (IF.data): por raiz de CNPJ [tipo, segmento prudencial, depósito a prazo];
+  // por conglomerado prudencial [ativo total, captações, patrimônio líquido, Índice de Basileia]
+  const EMISSORES = DADOS.emissores || {}, CONGLOMERADOS = DADOS.conglomerados || {}, URLS = DADOS.urls || {};
+  const AM = String(DADOS.cadastro.ifdata_anomes), IFDATA_MES = AM.slice(4) + "/" + AM.slice(0, 4);
+  function saudeTxt(o) {
+    const g = o.grupo ? CONGLOMERADOS[o.grupo] : null;
+    if (!g) return "";
+    return [g[3] != null ? "Basileia " + pct1(g[3]) : null, g[0] != null ? "ativo " + brlGrande(g[0]) : null].filter(Boolean).join(" · ");
+  }
+  const linhaEmissor = (o) => [o.grupoNome ? "conglomerado: " + o.grupoNome : "", saudeTxt(o)].filter(Boolean).join(" · ");
 
   const CHAVE_LS = "letras-miudas-br:descartados";
   let descartados = new Set();
@@ -347,7 +373,7 @@
       const uso = Math.min(p.brutoFim / limite, 1);
       corpo.append(el("tr", {},
         el("td", { text: o.dist }),
-        el("td", {}, o.emissor, el("span", { class: "pequeno", text: "conglomerado: " + o.grupoNome })),
+        el("td", {}, o.emissor, el("span", { class: "pequeno", text: linhaEmissor(o) })),
         celulaTaxa(o, p.r),
         el("td", {}, PRAZO[o.prazo] || o.prazo, el("span", { class: "pequeno", text: (RESGATE[o.resgate] || o.resgate) + (o.resgate === "DIARIA_PRAZO_CARENCIA" ? `, carência ${PRAZO[o.carencia] || o.carencia}` : "") })),
         el("td", { class: "num", text: brl(o.valorMin) }),
@@ -478,6 +504,50 @@
     return s;
   }
 
+  const abertos = new Set();
+  function detalhes(o) {
+    const secao = (titulo, ...filhos) => el("div", {}, el("h3", { text: titulo }), ...filhos);
+    const dl = (pares) => el("dl", {}, ...pares.filter(([, v]) => v != null && v !== "").flatMap(([k, v]) => [el("dt", { text: k }), el("dd", {}, v)]));
+    const f = o.faixas || [];
+    const bandas = [0, 1, 2, 3].map((i) => ({ v: f[2 * i], op: f[2 * i + 1] }));
+    const soma = bandas.reduce((t, b) => t + (b.v > 0 && b.op > 0 ? b.op : 0), 0);
+    const grade = el("div", { class: "faixas-op" });
+    bandas.forEach((b, i) => {
+      const parte = soma > 0 && b.v > 0 && b.op > 0 ? b.op / soma : 0;
+      grade.append(el("span", { text: `${i + 1}ª faixa: ${b.v > 0 ? taxaTxt(b.v, o.indexador) : "vazia"}` }),
+        parte ? el("span", { class: "medidor", title: pct(parte) + " das operações" }, el("span", { style: `width: ${(parte * 100).toFixed(1)}%` })) : el("span"),
+        el("span", { class: "num", text: parte ? pct(parte) : b.v > 0 ? "0%" : "—" }));
+    });
+    const em = EMISSORES[o.cnpj] || [], cg = (o.grupo && CONGLOMERADOS[o.grupo]) || [];
+    const dists = o.dist.split("; ").map((d) => {
+      const u = URLS[d];
+      return el("div", {}, u && /^https?:\/\//i.test(u) ? el("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: d }) : d);
+    });
+    let idx = INDEX[o.indexador] || o.indexador;
+    if (o.idxOrig) idx += ` (publicado como ${o.idxOrig}; a informação adicional diz "${o.info}")`;
+    else if (o.info) idx += ` (informação adicional: "${o.info}")`;
+    return el("div", { class: "detalhe-grade" },
+      secao(`Praticado em ${DADOS.mes_praticado} (Open Finance)`,
+        dl([["Mínima", taxaTxt(o.taxaMin, o.indexador)], ["Máxima", taxaTxt(o.taxaMax, o.indexador)],
+          ["Típica", taxaTxt(o.taxaTip, o.indexador) + (o.taxaTip == null ? "" : o.fonteTip === "mediana das operações" ? " (mediana das operações)" : ` (${o.fonteTip})`)]]),
+        el("div", { class: "rotulo", style: "margin-top: 8px", text: "Faixas: taxa e % das operações" }), grade),
+      secao("Condições",
+        dl([["Indexador", idx], ["Vencimento", PRAZO[o.prazo] || o.prazo], ["Carência", PRAZO[o.carencia] || o.carencia],
+          ["Resgate", RESGATE[o.resgate] || o.resgate], ["Aplicação mínima", o.valorMin != null ? brl(o.valorMin) : null],
+          ["Público", PUBLICO_TXT[o.publico] || o.publico]])),
+      secao("Emissor",
+        dl([["Nome", o.emissor], ["CNPJ (raiz)", raizCnpj(o.cnpj)], ["Situação", o.status || "em funcionamento"],
+          ["Tipo", em[0]], ["Segmento prudencial", em[1]],
+          ["Depósito a prazo captado", em[2] != null ? `${brlGrande(em[2])} (IF.data ${IFDATA_MES})` : null]])),
+      o.grupo ? secao(`Conglomerado, para o limite do FGC (IF.data ${IFDATA_MES})`,
+        dl([["Nome", o.grupoNome], ["Índice de Basileia", cg[3] != null ? pct1(cg[3]) : null],
+          ["Ativo total", cg[0] != null ? brlGrande(cg[0]) : null], ["Patrimônio líquido", cg[2] != null ? brlGrande(cg[2]) : null],
+          ["Captações", cg[1] != null ? brlGrande(cg[1]) : null]])) : null,
+      secao("Onde comprar", ...dists,
+        el("p", { class: "nota", text: `${NF0.format(o.n)} registro${o.n > 1 ? "s" : ""} do Open Finance nesta linha.` }),
+        o.alerta ? el("p", { class: "nota" }, el("span", { class: "icone-alerta", "aria-hidden": "true", text: "⚠ " }), "Dado publicado: " + o.alerta) : null));
+  }
+
   function desenhaRanking() {
     const f = {
       publico: $("r-publico").value, indexador: $("r-indexador").value, resgate: $("r-resgate").value,
@@ -496,8 +566,9 @@
       min: (a, b) => (a.valorMin ?? Infinity) - (b.valorMin ?? Infinity) || v(b.taxaTip) - v(a.taxaTip),
       emissor: (a, b) => a.emissor.localeCompare(b.emissor, "pt-BR") || v(b.taxaTip) - v(a.taxaTip),
     }[f.ordem];
-    // primeiro o que tem praticado confiável (operação no mês, emissor em funcionamento, taxa válida)
-    const confiavel = (o) => !o.status && o.fonteTip === "mediana das operações" && (o.indexador !== "CDI" || (o.taxaTip >= TMIN && o.taxaTip <= TMAX));
+    // primeiro o que tem praticado confiável: operação no mês, emissor em funcionamento e nenhum
+    // problema no dado publicado (taxa fora da escala do indexador, máxima zerada...)
+    const confiavel = (o) => !o.status && o.fonteTip === "mediana das operações" && !o.alerta;
     linhas.sort((a, b) => confiavel(b) - confiavel(a) || ordem(a, b));
     const registros = linhas.reduce((t, o) => t + o.n, 0);
     const MAX = 300;
@@ -524,19 +595,23 @@
         const G = Motor.fatorCDI(o.taxaTip, e.cdiAA, du, P);
         liquido = brl(10000 * (1 - Motor.aliquotaIR(e.horizonte, P)) * (G - 1));
       }
-      const situacao = o.status || (o.simulavel ? "no simulador" : o.taxaTip == null ? "sem taxa publicada" : o.indexador !== "CDI" ? "fora do simulador (não é % do CDI)" : o.publico !== "PF" ? "pessoa jurídica" : o.fonteTip !== "mediana das operações" ? "fora do simulador (sem operação no mês)" : "taxa fora do padrão (" + taxaTxt(o.taxaTip, o.indexador) + ")");
-      const fora = descartados.has(o.chave);
+      const situacao = o.status || (o.simulavel ? "no simulador" : o.taxaTip == null ? "sem taxa publicada" : o.indexador !== "CDI" ? "fora do simulador (não é % do CDI)" : o.publico !== "PF" ? "pessoa jurídica" : o.fonteTip !== "mediana das operações" ? "fora do simulador (sem operação no mês)" : "fora do simulador (problema no dado publicado)");
+      const fora = descartados.has(o.chave), aberto = abertos.has(o);
       corpo.append(el("tr", { class: fora ? "descartado" : null },
         el("td", { class: "num" }, taxaTxt(o.taxaTip, o.indexador), el("span", { class: "pequeno", text: o.fonteTip === "mediana das operações" ? "" : o.fonteTip })),
         umIndexador ? el("td", {}, glifo(o, lo, hi), el("span", { class: "pequeno", text: o.taxaMin != null ? `${taxaTxt(o.taxaMin, o.indexador)} a ${taxaTxt(o.taxaMax, o.indexador)}` : "" })) : null,
-        el("td", {}, o.emissor, el("span", { class: "pequeno", text: o.grupoNome ? "conglomerado: " + o.grupoNome : "" })),
+        el("td", {}, o.emissor, el("span", { class: "pequeno", text: linhaEmissor(o) })),
         el("td", { text: o.dist }),
         el("td", { text: PRAZO[o.prazo] || o.prazo || "—" }),
         el("td", {}, RESGATE[o.resgate] || o.resgate || "—", el("span", { class: "pequeno", text: o.resgate === "DIARIA_PRAZO_CARENCIA" ? "carência " + (PRAZO[o.carencia] || o.carencia) : "" })),
         el("td", { class: "num", text: o.valorMin != null ? brl(o.valorMin) : "—" }),
         el("td", { class: "num", text: liquido }),
-        el("td", { text: situacao }),
-        el("td", {}, o.simulavel ? el("button", { class: "x", type: "button", text: fora ? "Restaurar" : "Descartar", onclick: () => alterna(o.chave) }) : null)));
+        el("td", {}, situacao, o.alerta ? el("span", { class: "pequeno" }, el("span", { class: "icone-alerta", "aria-hidden": "true", text: "⚠ " }), "dado publicado: " + o.alerta) : null),
+        el("td", { class: "botoes" },
+          el("button", { class: "x", type: "button", text: aberto ? "Fechar" : "Detalhes", "aria-expanded": String(aberto),
+            onclick: () => { if (abertos.has(o)) abertos.delete(o); else abertos.add(o); desenhaRanking(); } }),
+          o.simulavel ? el("button", { class: "x", type: "button", text: fora ? "Restaurar" : "Descartar", onclick: () => alterna(o.chave) }) : null)));
+      if (aberto) corpo.append(el("tr", { class: "detalhe" }, el("td", { colspan: String(umIndexador ? 10 : 9) }, detalhes(o))));
     }
     t.append(corpo);
   }
@@ -551,8 +626,9 @@
         tile("Registros de CDB", NF0.format(R.linhas), `${NF0.format(R.pf)} para pessoa física; ${NF0.format(R.combinacoes)} combinações distintas`),
         tile("Distribuidores", NF0.format(R.distribuidores), "marcas que publicam CDB"),
         tile("Emissores identificados", NF0.format(R.emissores), "no cadastro do BCB, em funcionamento"),
-        tile("No simulador", NF0.format(R.combinacoes_simulaveis), `combinações de ${NF0.format(R.emissores_simulaveis)} emissores (PF, % do CDI, com operação no mês, taxa válida)`)),
-      U ? el("p", { class: "nota", text: `Universo: ${NF0.format(U.no_of)} de ${NF0.format(U.n)} instituições que captam depósito a prazo têm CDB no Open Finance (${pct(U.saldo_no_of / U.saldo_n)} do saldo de depósito a prazo), pelo relatório de cobertura de ${dataBR(U.data_of)}.` }) : null));
+        tile("No simulador", NF0.format(R.combinacoes_simulaveis), `combinações de ${NF0.format(R.emissores_simulaveis)} emissores (PF, % do CDI, com operação no mês, taxa válida, sem problema no dado publicado)`)),
+      U ? el("p", { class: "nota", text: `Universo: ${NF0.format(U.no_of)} de ${NF0.format(U.n)} instituições que captam depósito a prazo têm CDB no Open Finance (${pct(U.saldo_no_of / U.saldo_n)} do saldo de depósito a prazo), pelo relatório de cobertura de ${dataBR(U.data_of)}.` }) : null,
+      el("p", { class: "nota", text: `Dado publicado: ${NF0.format(R.reclassificados)} registros vêm com indexador "OUTROS", mas a informação adicional e as taxas mostram que são prefixados, e foram reclassificados; ${NF0.format(R.com_alerta)} trazem algum problema (taxa zerada, mínima maior que a máxima, taxa fora da escala do indexador, % das operações que não fecha 100%), mostrado na linha e posto depois dos demais no ranking. Saúde do emissor pelo IF.data de ${IFDATA_MES} para ${NF0.format(R.conglomerados_com_ifdata)} de ${NF0.format(R.grupos)} conglomerados.` })));
 
     const dist = el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Distribuidor (marca)" }), el("th", { class: "num", text: "Registros de CDB" }),
       el("th", { class: "num", text: "Emissores" }), el("th", { class: "num", text: "Sem taxa" }), el("th", { class: "num", text: "No simulador" }))),
@@ -568,7 +644,7 @@
         el("td", { class: "num", text: NF0.format(p.linhas || 0) }), el("td", { class: "num", text: p.total_declarado != null ? NF0.format(p.total_declarado) : "—" })))));
     const ok = DADOS.endpoints.filter((p) => p.situacao.startsWith("completo")).length;
     caixa.append(el("div", { class: "card" }, el("h2", { text: `Endpoints de renda fixa bancária: ${ok} completos de ${DADOS.endpoints.length}` }), el("div", { class: "tabela" }, eps),
-      el("p", { class: "nota", text: "Registros = todos os produtos de renda fixa bancária do endpoint (CDB, RDB, LCI, LCA). Bradesco e Ágora devolvem sempre a 1ª página, qualquer que seja o parâmetro de paginação (testados 7 jeitos em 16/12/2026); a Midway recusa o acesso (HTTP 403). Nada disso foi contornado." })));
+      el("p", { class: "nota", text: "Registros = todos os produtos de renda fixa bancária do endpoint (CDB, RDB, LCI, LCA). Bradesco e Ágora devolvem sempre os mesmos registros da 1ª página, qualquer que seja o pedido: testados 11 jeitos em 16 e 17/12/2026, inclusive o link de próxima página que o próprio servidor manda, a última página direto e o pedido sem cache. A Midway recusa o acesso (HTTP 403). Nada disso foi contornado." })));
 
     const fora = el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Emissor informado" }), el("th", { text: "Por que fica fora" }), el("th", { class: "num", text: "Registros" }))),
       el("tbody", {}, ...R.fora_do_simulador.map((f) => el("tr", {}, el("td", { text: f.emissor }), el("td", { text: f.motivo }), el("td", { class: "num", text: NF0.format(f.linhas) })))));
@@ -587,6 +663,8 @@
       el("li", { text: "Taxa típica: a mediana das operações do mês, pelas 4 faixas que o Open Finance publica (valor e % das operações de cada faixa). Sem operação nas faixas, o ranking mostra a mínima publicada, mas a linha fica fora do simulador: sem operação no mês, não há taxa praticada (ex.: a Neon publicou 207% do CDI sem nenhuma operação em 11/2026)." }),
       el("li", { text: `No simulador entram CDBs para pessoa física, em % do CDI (o "DI" de alguns bancos conta como CDI), de emissor em funcionamento no cadastro do BCB e com taxa típica entre ${pct(TMIN)} e ${pct(TMAX)} do CDI. Prefixados e IPCA+ aparecem no ranking, mas ficam fora da conta: compará-los exige a curva de juros, não um CDI constante.` }),
       el("li", { text: "Prazo: CDB com liquidez diária precisa vencer depois do prazo escolhido; com carência, a carência precisa acabar antes; sem liquidez, o vencimento precisa cair na mesma faixa do prazo." }),
+      el("li", { text: `Saúde do emissor: tipo de instituição (cadastro do BCB), segmento prudencial e depósito a prazo captado (IF.data) e, do conglomerado prudencial (o mesmo do limite do FGC), Índice de Basileia, ativo total, patrimônio líquido e captações (IF.data, relatório Resumo, ${IFDATA_MES}). É o dado contábil do trimestre, não uma nota de risco.` }),
+      el("li", { text: 'Indexador: "DI" conta como CDI; "OUTROS" com a informação adicional dizendo prefixado e todas as taxas abaixo de 50% vira prefixado (o detalhe da linha mostra o que foi publicado).' }),
       el("li", { text: "Simulação informativa, com taxas praticadas no mês anterior. Não é recomendação de investimento: confira taxa, prazo, teto de valor e público-alvo na prateleira do distribuidor." }))));
   }
 

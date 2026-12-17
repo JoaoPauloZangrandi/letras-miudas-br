@@ -2,8 +2,14 @@
 
 Rodar: `uv run python -m relatorios.painel`. Grava `dados/painel.html`, uma página só, que abre no
 navegador sem servidor. Ela embute:
-- todos os CDBs do último dia coletado no Open Finance (`of_rfb_unico`), com o emissor ligado ao
-  cadastro do BCB e o conglomerado do IF.data (para o limite do FGC);
+- todos os CDBs do último dia coletado no Open Finance (`of_rfb_unico`), com todos os campos que
+  ele publica: as 4 faixas de taxa com a % das operações, a informação adicional do indexador e o
+  link do distribuidor. O emissor é ligado ao cadastro do BCB e o conglomerado ao IF.data (para o
+  limite do FGC);
+- a saúde de cada emissor pelo IF.data (`coleta.bcb`): tipo de instituição, segmento prudencial,
+  depósito a prazo captado e, do conglomerado, ativo total, captações, patrimônio líquido e Índice
+  de Basileia;
+- os problemas do dado publicado em cada linha (taxa zerada, mínima maior que a máxima...);
 - o CDI mais recente (`coleta/cdi.py`) e as regras de `motor/parametros.py`;
 - o motor `painel/motor.js` (o mesmo que os testes rodam) e a situação de cada endpoint.
 Antes: `coleta.openfinance`, `coleta.bcb` e `coleta.cdi`.
@@ -11,9 +17,13 @@ Antes: `coleta.openfinance`, `coleta.bcb` e `coleta.cdi`.
 Taxa típica de cada linha: a mediana das operações do mês, pelas 4 faixas que o Open Finance
 publica (valor e % das operações de cada faixa). Sem faixas com operação, fica a taxa mínima; sem
 nenhuma taxa (o Inter publica zero em tudo), a linha fica fora do simulador.
+
+Indexador "OUTROS" com a informação adicional dizendo prefixado e todas as taxas abaixo de 50% (cara
+de % ao ano) vira prefixado (Safra e Caixa, 12/2026); o indexador publicado fica em `idxOrig`.
 """
 import argparse
 import json
+import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, datetime
 
@@ -32,11 +42,18 @@ INDEXADOR = {"DI": "CDI"}  # "DI" aparece como sinônimo de CDI (Itaú, Santande
 RESGATE = {"Diário": "DIARIA"}  # um registro usa o texto no lugar do código da especificação
 PUBLICO = {"PESSOA_NATURAL": "PF", "PESSOA_JURIDICA": "PJ"}
 TAXA_VALIDA = (0.5, 3.0)  # % do CDI aceito no simulador; o motor.js usa o mesmo intervalo
+POR_INDICE = {"CDI", "SELIC"}  # taxa em % do índice; nos demais indexadores, % ao ano
+AO_ANO_MAX = 0.5  # taxa ao ano acima disso é erro de escala (o BTG publica IPCA + 100% em 12/2026)
+INFO_VAZIA = {"", "NA", "N/A", "NULL", "UNSET", "INFORMACOES ADICIONAIS"}  # preenchimentos sem conteúdo
+INFO_PRE = {"PRE", "PREFIXADO", "PRE_FIXADO", "PREFIXED"}
+# coleta/bcb.py, CONTAS_RESUMO: contas do relatório Resumo do IF.data, na ordem em que vão para a página
+CONTAS_RESUMO = {"140220": "ativo", "140239": "captacoes", "140246": "pl", "79664": "basileia"}
 
-CAMPOS = ["dist", "emissor", "cnpj", "status", "grupo", "grupoNome", "indexador", "taxaMin",
-          "taxaTip", "taxaMax", "fonteTip", "prazo", "carencia", "resgate", "valorMin", "publico", "n"]
-TEXTOS = {"dist", "emissor", "status", "grupo", "grupoNome", "indexador", "fonteTip", "prazo",
-          "carencia", "resgate", "publico"}
+CAMPOS = ["dist", "emissor", "cnpj", "status", "grupo", "grupoNome", "indexador", "idxOrig", "info",
+          "taxaMin", "taxaTip", "taxaMax", "fonteTip", "faixas", "prazo", "carencia", "resgate",
+          "valorMin", "publico", "alerta", "n"]
+TEXTOS = {"dist", "emissor", "status", "grupo", "grupoNome", "indexador", "idxOrig", "info", "fonteTip",
+          "prazo", "carencia", "resgate", "publico", "alerta"}
 
 
 def taxas(f, ops, tmin, tmax):
@@ -54,6 +71,54 @@ def taxas(f, ops, tmin, tmax):
     if menor:
         return menor, "mínima (sem operações nas faixas)", menor, maior
     return None, "sem taxa publicada", None, None
+
+
+def sem_acento(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+
+
+def info_indexador(info):
+    """A informação adicional do indexador, sem os preenchimentos vazios ("NA", "NULL"...)."""
+    t = (info or "").strip()
+    return None if sem_acento(t).upper() in INFO_VAZIA else t
+
+
+def reclassifica(indexador, info, valores):
+    """OUTROS com informação adicional "pré" e todas as taxas abaixo de 50% (cara de % ao ano) é
+    prefixado. O Itaú publica "PREFIXED" com taxa de até 103% (cara de % do CDI): continua OUTROS."""
+    norma = sem_acento(info or "").strip().upper().replace("-", "").replace(" ", "")
+    positivos = [v for v in valores if v and v > 0]
+    if indexador == "OUTROS" and norma in INFO_PRE and positivos and max(positivos) < AO_ANO_MAX:
+        return "PRE_FIXADO"
+    return indexador
+
+
+def alertas(emissor_cnpj, indexador, tip, tmin, tmax, f, soma_ops):
+    """Problemas do dado publicado, para mostrar junto do CDB. tip: a taxa típica já calculada."""
+    a = []
+    if not any(v and v > 0 for v in [tmin, tmax, *f]):
+        a.append("todas as taxas publicadas são zero")
+    else:
+        if tmax is not None and tmax <= 0:
+            a.append("taxa máxima publicada é zero")
+        if tmin and tmax and tmin > tmax > 0:
+            a.append("taxa mínima maior que a máxima")
+    if tip is not None:
+        if indexador in POR_INDICE and not TAXA_VALIDA[0] <= tip <= TAXA_VALIDA[1]:
+            a.append(f"taxa típica fora da escala de % do índice ({TAXA_VALIDA[0]:.0%} a {TAXA_VALIDA[1]:.0%})")
+        elif indexador not in POR_INDICE and indexador != "OUTROS" and tip >= AO_ANO_MAX:
+            a.append(f"taxa típica acima de {AO_ANO_MAX:.0%} ao ano, fora da escala do indexador")
+    if soma_ops and soma_ops > 1.5:
+        a.append(f"% das operações fora da escala (as faixas somam {soma_ops:g}, não 1)")
+    elif soma_ops and not 0.9 <= soma_ops <= 1.1:
+        a.append(f"as faixas somam {soma_ops:.0%} das operações, não 100%")
+    if not emissor_cnpj:
+        a.append("sem CNPJ do emissor")
+    return "; ".join(a) or None
+
+
+def tabela_existe(con, nome):
+    return con.execute("SELECT count(*) FROM information_schema.tables WHERE table_name = ?", [nome]).fetchone()[0] > 0
 
 
 def cadastro(con):
@@ -104,36 +169,68 @@ def resolvedor(universo, indice, cad):
 
 
 def catalogo(con, dia, universo, indice, cad):
+    """Uma linha por registro de CDB do Open Finance, com todos os campos publicados; e o link de
+    cada distribuidor (urlComplementaryList)."""
     resolve, grupo, nome_grupo = resolvedor(universo, indice, cad)
-    linhas = []
-    for (marca, emissor_cnpj, emissor_nome, indexador, tmin, tmax, f1, o1, f2, o2, f3, o3, f4, o4,
-         valor_min, prazo, carencia, resgate, publico) in con.execute(
-            """SELECT coalesce(nullif(split_part(marcas, ' | ', 1), ''), organizacao), emissor_cnpj, emissor_nome, indexador,
+    linhas, urls = [], {}
+    for (marca, url, emissor_cnpj, emissor_nome, indexador, info, tmin, tmax, f1, o1, f2, o2, f3, o3, f4, o4,
+         soma_ops, valor_min, prazo, carencia, resgate, publico) in con.execute(
+            """SELECT coalesce(nullif(split_part(marcas, ' | ', 1), ''), organizacao), participante_url,
+                      emissor_cnpj, emissor_nome, indexador, indexador_info,
                       taxa_min, taxa_max, taxa_f1, taxa_f1_ops, taxa_f2, taxa_f2_ops,
-                      taxa_f3, taxa_f3_ops, taxa_f4, taxa_f4_ops, valor_minimo,
+                      taxa_f3, taxa_f3_ops, taxa_f4, taxa_f4_ops, taxa_soma_ops, valor_minimo,
                       prazo_faixa, carencia_faixa, resgate, publico
                FROM of_rfb_unico WHERE data_coleta = ? AND tipo = 'CDB'""", [dia]).fetchall():
+        if url and marca not in urls:
+            urls[marca] = url
         c, status = resolve(emissor_cnpj, emissor_nome)
-        tip, fonte, menor, maior = taxas([f1, f2, f3, f4], [o1, o2, o3, o4], tmin, tmax)
+        f, ops = [f1, f2, f3, f4], [o1, o2, o3, o4]
+        tip, fonte, menor, maior = taxas(f, ops, tmin, tmax)
+        info = info_indexador(info)
+        publicado = INDEXADOR.get(indexador, indexador)
+        idx = reclassifica(publicado, info, [tmin, tmax, *f])
         linhas.append({
             "dist": marca, "emissor": universo.get(c) or (cad.get(c) or {}).get("nome") or emissor_nome,
             "cnpj": c, "status": status, "grupo": grupo(c) if not status else None,
             "grupoNome": nome_grupo(c) if not status else None,
-            "indexador": INDEXADOR.get(indexador, indexador), "taxaMin": menor, "taxaTip": tip,
-            "taxaMax": maior, "fonteTip": fonte, "prazo": prazo, "carencia": carencia,
-            "resgate": RESGATE.get(resgate, resgate), "valorMin": valor_min,
-            "publico": PUBLICO.get(publico, publico),
+            "indexador": idx, "idxOrig": indexador if idx != publicado else None, "info": info,
+            "taxaMin": menor, "taxaTip": tip, "taxaMax": maior, "fonteTip": fonte,
+            "faixas": tuple(round(x, 6) if isinstance(x, float) else x for par in zip(f, ops) for x in par),
+            "prazo": prazo, "carencia": carencia, "resgate": RESGATE.get(resgate, resgate),
+            "valorMin": valor_min, "publico": PUBLICO.get(publico, publico),
+            "alerta": alertas(emissor_cnpj, idx, tip, tmin, tmax, f, soma_ops),
         })
-    return linhas
+    return linhas, urls
+
+
+def saude(con, dia_bcb, am, cnpjs, grupos):
+    """IF.data e cadastro do BCB. Por emissor (raiz do CNPJ): [tipo de instituição, segmento
+    prudencial, depósito a prazo captado]. Por conglomerado prudencial (a chave do FGC):
+    [ativo total, captações, patrimônio líquido, Índice de Basileia]. Valores em reais; o Índice de
+    Basileia em fração (0,166 = 16,6%)."""
+    tipo = dict(con.execute("SELECT cnpj8, segmento FROM bcb_instituicoes WHERE data_coleta = ?", [dia_bcb]).fetchall())
+    sr = dict(con.execute("SELECT cnpj8, sr FROM ifdata_cadastro WHERE anomes = ?", [am]).fetchall())
+    dep = dict(con.execute("SELECT cnpj8, saldo FROM ifdata_deposito_prazo WHERE anomes = ?", [am]).fetchall())
+    emissores = {c: [tipo.get(c), sr.get(c), dep.get(c)] for c in sorted(cnpjs)}
+    valores = defaultdict(dict)
+    if tabela_existe(con, "ifdata_resumo"):
+        for cod, conta, saldo in con.execute(
+                "SELECT codinst, conta, saldo FROM ifdata_resumo WHERE anomes = ?", [am]).fetchall():
+            if conta in CONTAS_RESUMO:
+                valores[cod][CONTAS_RESUMO[conta]] = saldo
+    conglomerados = {g: [valores[g].get(k) for k in CONTAS_RESUMO.values()] for g in sorted(grupos) if g in valores}
+    return emissores, conglomerados
 
 
 def simulavel(l):
-    """Entra no simulador: PF, % do CDI, emissor em funcionamento e taxa típica tirada das
-    operações do mês, dentro do intervalo válido. Linha sem operação nas faixas (só mínima e
-    máxima, ex.: Neon a 207% do CDI em 11/2026) fica só no ranking: não há praticado para ela."""
+    """Entra no simulador: PF, % do CDI, emissor em funcionamento, taxa típica tirada das
+    operações do mês, dentro do intervalo válido, e nenhum problema no dado publicado. Linha sem
+    operação nas faixas (só mínima e máxima, ex.: Neon a 207% do CDI em 11/2026) fica só no
+    ranking: não há praticado para ela. Linha com alerta (ex.: BTG com mínima e máxima zeradas e
+    100% numa faixa só) também: o plano não se apoia em dado incoerente."""
     return (l["publico"] == "PF" and l["indexador"] == "CDI" and not l["status"]
             and l["fonteTip"] == "mediana das operações"
-            and TAXA_VALIDA[0] <= l["taxaTip"] <= TAXA_VALIDA[1])
+            and TAXA_VALIDA[0] <= l["taxaTip"] <= TAXA_VALIDA[1] and not l["alerta"])
 
 
 def junta(linhas):
@@ -215,13 +312,15 @@ def gera(dia=None):
     with duckdb.connect(str(BASE), read_only=True) as con:
         dia = dia or con.execute("SELECT max(data_coleta) FROM of_rfb_unico").fetchone()[0]
         cdi = con.execute("SELECT data_ref, cdi_aa FROM cdi ORDER BY data_ref DESC LIMIT 1").fetchone() \
-            if con.execute("SELECT count(*) FROM information_schema.tables WHERE table_name = 'cdi'").fetchone()[0] else None
+            if tabela_existe(con, "cdi") else None
         if not cdi:
             raise SystemExit("A base não tem o CDI: rode antes `uv run python -m coleta.cdi`.")
         universo, indice, cad, dia_bcb, am = cadastro(con)
-        linhas = catalogo(con, dia, universo, indice, cad)
+        linhas, urls = catalogo(con, dia, universo, indice, cad)
         eps = endpoints(con, dia)
         uni = universo_cdb(con)
+        emissores, conglomerados = saude(con, dia_bcb, am, {l["cnpj"] for l in linhas if l["cnpj"]},
+                                         {l["grupo"] for l in linhas if l["grupo"]})
 
     fora = Counter((l["emissor"], l["status"]) for l in linhas if l["status"])
     sim = [l for l in linhas if simulavel(l)]
@@ -236,12 +335,17 @@ def gera(dia=None):
         "sem_taxa": sum(l["taxaTip"] is None for l in linhas),
         "fora_do_simulador": [{"emissor": e, "motivo": m, "linhas": n} for (e, m), n in fora.most_common()],
         "por_distribuidor": por_distribuidor(linhas),
+        "reclassificados": sum(bool(l["idxOrig"]) for l in linhas),
+        "com_alerta": sum(bool(l["alerta"]) for l in linhas),
+        "conglomerados_com_ifdata": len(conglomerados),
+        "grupos": len({l["grupo"] for l in linhas if l["grupo"]}),
     }
     dados = {
         "gerado_em": datetime.now().isoformat(timespec="minutes"), "dia_of": str(dia),
         "mes_praticado": mes_anterior(dia), "cdi": {"data_ref": str(cdi[0]), "valor": cdi[1]},
         "cadastro": {"bcb": str(dia_bcb), "ifdata_anomes": am}, "parametros": para_o_painel(),
         "taxa_valida": TAXA_VALIDA, "resumo": resumo, "endpoints": eps, "universo": uni,
+        "urls": urls, "emissores": emissores, "conglomerados": conglomerados,
         "catalogo": compacta(juntas),
     }
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -263,10 +367,13 @@ def main():
     print(f"  {resumo['linhas']} registros de CDB ({resumo['pf']} para pessoa física) em "
           f"{resumo['combinacoes']} combinações distintas; {resumo['distribuidores']} distribuidores, "
           f"{resumo['emissores']} emissores identificados")
-    print(f"  no simulador (PF, % do CDI, emissor em funcionamento, com operação no mês, taxa válida): {resumo['simulaveis']} "
+    print(f"  no simulador (PF, % do CDI, emissor em funcionamento, com operação no mês, taxa válida, sem alerta): {resumo['simulaveis']} "
           f"registros ({resumo['combinacoes_simulaveis']} combinações) de {resumo['emissores_simulaveis']} emissores")
     print(f"  sem taxa publicada: {resumo['sem_taxa']}; fora do simulador por emissor: "
           f"{sum(f['linhas'] for f in resumo['fora_do_simulador'])} linhas")
+    print(f"  reclassificados de OUTROS para prefixado: {resumo['reclassificados']}; com alerta no dado publicado: "
+          f"{resumo['com_alerta']}; IF.data {dados['cadastro']['ifdata_anomes']} para "
+          f"{resumo['conglomerados_com_ifdata']} de {resumo['grupos']} conglomerados")
     print(f"Gravado {SAIDA.relative_to(RAIZ)} ({SAIDA.stat().st_size / 1e6:.1f} MB)")
 
 

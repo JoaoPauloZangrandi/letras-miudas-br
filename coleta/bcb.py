@@ -9,6 +9,10 @@ Fontes, todas dados abertos do BCB (sem login):
   - IF.data, relatório "Passivo" das instituições individuais: saldo de depósitos a prazo de
     cada instituição no mesmo trimestre. O saldo soma CDB e RDB (o IF.data não separa)
                                                                                 -> ifdata_deposito_prazo
+  - IF.data, relatório "Resumo" dos conglomerados prudenciais e das instituições independentes:
+    ativo total, captações, patrimônio líquido e Índice de Basileia, no mesmo trimestre. A chave
+    (CodInst) é o código do conglomerado prudencial (ex.: C0080075) ou a raiz do CNPJ de quem não
+    tem conglomerado: a mesma do limite do FGC no painel                   -> ifdata_resumo
 
 Uso:
     uv run python -m coleta.bcb                 # baixa hoje e carrega
@@ -32,6 +36,10 @@ IFDATA = OLINDA + "IFDATA/versao/v1/odata/"
 LISTAS = ["SedesBancoComMultCE", "SedesSociedades"]  # bancos; sociedades (inclui bancos de investimento e financeiras)
 CONTA_DEPOSITO_PRAZO = "140225"  # IF.data, relatório Passivo: "Depósitos a Prazo (a4)"
 INDIVIDUAL = 3  # IF.data: instituições individuais (1 e 2 são conglomerados)
+PRUDENCIAL = 1  # IF.data: conglomerados prudenciais e instituições independentes
+CONTAS_RESUMO = {  # IF.data, relatório 1 (Resumo); conferidas no trimestre 202609
+    "140220": "Ativo Total", "140239": "Captações", "140246": "Patrimônio Líquido", "79664": "Índice de Basileia",
+}
 
 COLUNAS_INSTITUICOES = [
     ("data_coleta", "DATE"), ("lista", "VARCHAR"), ("cnpj8", "VARCHAR"), ("nome", "VARCHAR"),
@@ -45,6 +53,8 @@ COLUNAS_CADASTRO = [
     ("linha_json", "VARCHAR"),
 ]
 COLUNAS_DEPOSITO = [("anomes", "INTEGER"), ("cnpj8", "VARCHAR"), ("saldo", "DOUBLE")]
+COLUNAS_RESUMO = [("anomes", "INTEGER"), ("codinst", "VARCHAR"), ("conta", "VARCHAR"), ("nome", "VARCHAR"),
+                  ("saldo", "DOUBLE")]
 
 
 def cnpj8(x):
@@ -80,6 +90,14 @@ def deposito_prazo(am):
     return get_json(url, params=query)["value"]
 
 
+def resumo(am):
+    """Relatório Resumo do IF.data, só as contas de CONTAS_RESUMO (mesmo cuidado com o %20)."""
+    filtro = "%20or%20".join(f"Conta%20eq%20'{c}'" for c in CONTAS_RESUMO)
+    query = f"@AnoMes={am}&@TipoInstituicao={PRUDENCIAL}&@Relatorio='1'&$format=json&$filter={filtro}"
+    url = IFDATA + "IfDataValores(AnoMes=@AnoMes,TipoInstituicao=@TipoInstituicao,Relatorio=@Relatorio)"
+    return get_json(url, params=query)["value"]
+
+
 def baixa(dia):
     pasta = pasta_do_dia(dia) / "bcb"
     bruto = {}
@@ -93,9 +111,12 @@ def baixa(dia):
         dep = deposito_prazo(am)
         if dep:
             cad = get_json(IFDATA + "IfDataCadastro(AnoMes=@AnoMes)", params={"@AnoMes": am, "$format": "json"})["value"]
-            bruto["ifdata"] = {"anomes": am, "coletado_em": agora(), "cadastro": cad, "deposito_prazo": dep}
+            res = resumo(am)
+            bruto["ifdata"] = {"anomes": am, "coletado_em": agora(), "cadastro": cad, "deposito_prazo": dep,
+                               "resumo": res}
             grava_gz(pasta / "ifdata.json.gz", bruto["ifdata"])
-            print(f"  IF.data {am}: cadastro de {len(cad)} instituições; depósito a prazo de {len(dep)}")
+            print(f"  IF.data {am}: cadastro de {len(cad)} instituições; depósito a prazo de {len(dep)}; "
+                  f"resumo de {len({x.get('CodInst') for x in res})} conglomerados e independentes")
             break
     else:
         raise RuntimeError("o IF.data não tem depósito a prazo em nenhum dos últimos 4 trimestres")
@@ -123,20 +144,27 @@ def carrega(bruto, dia):
     dep = [{"anomes": am, "cnpj8": cnpj8(x.get("CodInst")),
             "saldo": float(x["Saldo"]) if x.get("Saldo") is not None else None}
            for x in bruto["ifdata"]["deposito_prazo"]]
+    res = [{"anomes": am, "codinst": x.get("CodInst"), "conta": str(x.get("Conta")), "nome": x.get("NomeColuna"),
+            "saldo": float(x["Saldo"]) if x.get("Saldo") is not None else None}
+           for x in bruto["ifdata"].get("resumo", [])]  # bruto antigo (antes de 17/12/2026) não tem resumo
     BASE.parent.mkdir(parents=True, exist_ok=True)
     with duckdb.connect(str(BASE)) as con:
         garante_tabela(con, "bcb_instituicoes", COLUNAS_INSTITUICOES)
         garante_tabela(con, "ifdata_cadastro", COLUNAS_CADASTRO)
         garante_tabela(con, "ifdata_deposito_prazo", COLUNAS_DEPOSITO)
+        garante_tabela(con, "ifdata_resumo", COLUNAS_RESUMO)
         con.execute("BEGIN")
         con.execute("DELETE FROM bcb_instituicoes WHERE data_coleta = ?", [dia])
         con.execute("DELETE FROM ifdata_cadastro WHERE anomes = ?", [am])
         con.execute("DELETE FROM ifdata_deposito_prazo WHERE anomes = ?", [am])
+        if res:
+            con.execute("DELETE FROM ifdata_resumo WHERE anomes = ?", [am])
         insere(con, "bcb_instituicoes", COLUNAS_INSTITUICOES, inst)
         insere(con, "ifdata_cadastro", COLUNAS_CADASTRO, cad)
         insere(con, "ifdata_deposito_prazo", COLUNAS_DEPOSITO, dep)
+        insere(con, "ifdata_resumo", COLUNAS_RESUMO, res)
         con.execute("COMMIT")
-    return len(inst), len(cad), len(dep), am
+    return len(inst), len(cad), len(dep), len(res), am
 
 
 def main():
@@ -147,9 +175,9 @@ def main():
                     help="não acessa a rede: recarrega a base a partir do bruto da data")
     args = ap.parse_args()
     bruto = le_bruto(args.data) if args.sem_baixar else baixa(args.data)
-    n_inst, n_cad, n_dep, am = carrega(bruto, args.data)
+    n_inst, n_cad, n_dep, n_res, am = carrega(bruto, args.data)
     print(f"Carregadas em {BASE.relative_to(RAIZ)}: {n_inst} instituições em funcionamento ({args.data}); "
-          f"IF.data {am}: cadastro {n_cad}, depósito a prazo {n_dep}")
+          f"IF.data {am}: cadastro {n_cad}, depósito a prazo {n_dep}, resumo {n_res} valores")
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ Dois grupos:
                 descobertos no diretório de participantes. Sem login e sem consentimento:
                 são dados abertos regulados. Uma requisição por endpoint.
   CANDIDATAS    demais fontes: CDI (BCB/SGS), Tesouro Direto, instituições em funcionamento
-                (BCB), cadastro e depósitos a prazo do IF.data (BCB), lista do FGC, a
+                (BCB), cadastro, depósitos a prazo e resumo do IF.data (BCB), lista do FGC, a
                 prateleira pública da Nova Futura (destaques de renda fixa) e as vitrines
                 dos emissores (fontes/vitrines_emissores.csv).
 """
@@ -149,6 +149,19 @@ def ifdata_deposito_prazo():
     raise RuntimeError("nenhum dos últimos 4 trimestres tem dados")
 
 
+def ifdata_resumo():
+    # relatório 1 (Resumo) por conglomerado prudencial; a conta 79664 é o Índice de Basileia
+    for am in trimestres_recentes(date.today(), 4):
+        r = get("https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/"
+                "IfDataValores(AnoMes=@AnoMes,TipoInstituicao=@TipoInstituicao,Relatorio=@Relatorio)"
+                f"?@AnoMes={am}&@TipoInstituicao=1&@Relatorio='1'&$format=json&$top=1"
+                "&$filter=Conta%20eq%20'79664'")
+        r.raise_for_status()
+        if r.json().get("value"):
+            return "ativo, captações, PL e Índice de Basileia por conglomerado (relatório Resumo)", str(am), None
+    raise RuntimeError("nenhum dos últimos 4 trimestres tem dados")
+
+
 def fgc():
     r = get("https://www.fgc.org.br/instituicoes-associadas-e-conglomerados")
     r.raise_for_status()
@@ -204,6 +217,7 @@ CANDIDATAS = [
     ("BCB instituições em funcionamento", bcb_instituicoes),
     ("IF.data cadastro (BCB)", ifdata_cadastro),
     ("IF.data depósitos a prazo (BCB)", ifdata_deposito_prazo),
+    ("IF.data resumo (BCB)", ifdata_resumo),
     ("FGC associadas", fgc),
     ("Nova Futura, destaques de renda fixa", novafutura_destaques),
     ("Vitrines dos emissores", vitrines_emissores),
