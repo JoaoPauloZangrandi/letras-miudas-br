@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDBs do Open Finance: simulador de migração</title>
+<!-- Gerado por relatorios/painel.py a partir de painel/modelo.html. Não editar o arquivo gerado. -->
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11, 11, 11, 0.10);
+    --s1: #257de0; --s2: #f47230; --track: #cce3fd; --wash: rgba(37, 125, 224, 0.10);
+    --good: #006c10; --warn: #fbb315; --hover: rgba(37, 125, 224, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10);
+      --s1: #338ced; --s2: #e76624; --track: #0f4a96; --wash: rgba(51, 140, 237, 0.12);
+      --good: #53c556; --warn: #fbb315; --hover: rgba(51, 140, 237, 0.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 20px 24px 8px; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; }
+  .sub, .rotulo, .nota { color: var(--ink-2); }
+  .sub { margin: 0; }
+  .rotulo { font-size: 13px; }
+  .nota { font-size: 12px; margin: 8px 0 0; }
+  nav { display: flex; gap: 4px; padding: 8px 24px 0; border-bottom: 1px solid var(--border); }
+  nav button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px;
+               font: inherit; color: var(--ink-2); cursor: pointer; }
+  nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--s1); font-weight: 600; }
+  main { padding: 16px 24px 48px; max-width: 1440px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .pilha > * + * { margin-top: 16px; }
+  .grade { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .grade { grid-template-columns: minmax(0, 1fr); } }
+  fieldset { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+  label { display: block; margin: 0 0 10px; font-size: 13px; color: var(--ink-2); }
+  input[type=number], input[type=search], select {
+    display: block; width: 100%; margin-top: 4px; padding: 6px 8px; font: inherit; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; }
+  label.check { display: flex; gap: 8px; align-items: center; color: var(--ink); }
+  label.check input { margin: 0; }
+  .hero { font-size: 48px; font-weight: 600; line-height: 1.1; margin: 2px 0 4px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  @media (max-width: 700px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tile { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .tile .valor { font-size: 20px; font-weight: 600; margin-top: 2px; }
+  .chave { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .segmentos { display: flex; gap: 2px; height: 8px; margin-top: 12px; }
+  .segmentos span { border-radius: 4px; min-width: 0; }
+  .ir { margin: 12px 0 0; font-size: 13px; }
+  .avisos { list-style: none; padding: 0; margin: 0; }
+  .avisos li { display: flex; gap: 8px; margin: 6px 0; }
+  .avisos .icone { color: var(--warn); font-weight: 700; flex: none; }
+  .tabela { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink-2); font-weight: 600; font-size: 12px; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td .pequeno { display: block; color: var(--ink-2); font-size: 12px; }
+  tr.total td { font-weight: 600; border-bottom: 0; }
+  tr.descartado td { opacity: 0.45; }
+  tbody tr:hover td { background: var(--hover); }
+  button.x { background: none; border: 1px solid var(--axis); border-radius: 6px; color: var(--ink-2);
+             cursor: pointer; font: inherit; font-size: 12px; padding: 2px 8px; white-space: nowrap; }
+  button.x:hover { color: var(--ink); border-color: var(--ink-2); }
+  button.link { background: none; border: 0; padding: 0; color: var(--s1); cursor: pointer; font: inherit; }
+  .medidor { display: inline-block; width: 64px; height: 8px; background: var(--track); border-radius: 4px;
+             vertical-align: middle; margin-right: 6px; overflow: hidden; }
+  .medidor span { display: block; height: 100%; background: var(--s1); border-radius: 4px; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 12px; }
+  .filtros label { margin: 0; min-width: 140px; }
+  .filtros label.check { min-width: 0; padding-bottom: 6px; }
+  .erro { color: var(--ink); border-left: 3px solid var(--warn); padding: 8px 12px; }
+  svg text { font: 11px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink-2); }
+  svg .grade-h { stroke: var(--grid); stroke-width: 1; }
+  svg .base { stroke: var(--axis); stroke-width: 1; }
+  svg .linha { stroke: var(--s1); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  svg .area { fill: var(--wash); stroke: none; }
+  svg .ponto { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+  svg .mira { stroke: var(--axis); stroke-width: 1; }
+  svg .rotulo-dado { fill: var(--ink); font-weight: 600; }
+  svg .faixa { stroke: var(--track); stroke-width: 4; stroke-linecap: round; }
+  svg .seta { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  #tooltip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
+             border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-size: 12px;
+             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); z-index: 10; }
+  #tooltip strong { display: block; font-size: 13px; }
+  ul.lista { margin: 4px 0 0; padding-left: 18px; }
+  ul.lista li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CDBs do Open Finance: simulador de migração</h1>
+  <p class="sub" id="subtitulo"></p>
+</header>
+<nav role="tablist">
+  <button role="tab" data-aba="simulador" aria-selected="true">Simulador</button>
+  <button role="tab" data-aba="ranking" aria-selected="false">Ranking dos CDBs</button>
+  <button role="tab" data-aba="cobertura" aria-selected="false">Cobertura e regras</button>
+</nav>
+<main>
+  <section id="aba-simulador" class="grade">
+    <form class="card" id="form" onsubmit="return false">
+      <fieldset>
+        <legend>Onde o dinheiro está hoje</legend>
+        <label>Saldo bruto hoje (R$)<input type="number" id="f-saldo" min="0" step="100" value="100000"></label>
+        <label>Valor aplicado (R$)<input type="number" id="f-aplicado" min="0" step="100" value="90000"></label>
+        <label>Aplicado há (dias corridos)<input type="number" id="f-dias" min="0" step="1" value="400"></label>
+        <label>Taxa do CDB atual (% do CDI)<input type="number" id="f-taxa" min="0" step="1" value="100"></label>
+        <label class="check"><input type="checkbox" id="f-liq" checked> O CDB atual tem liquidez diária</label>
+      </fieldset>
+      <fieldset>
+        <legend>Para onde</legend>
+        <label>Prazo que o dinheiro fica aplicado (dias)<input type="number" id="f-prazo" min="1" step="1" value="365"></label>
+        <label class="check"><input type="checkbox" id="f-so-liq"> Só CDB com liquidez diária</label>
+        <label>Taxa usada para cada CDB
+          <select id="f-ref">
+            <option value="tip" selected>típica (mediana do praticado)</option>
+            <option value="min">mínima praticada (pior caso)</option>
+            <option value="max">máxima praticada (melhor caso, poucos tiveram)</option>
+          </select>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Premissas</legend>
+        <label>CDI (% ao ano, constante)<input type="number" id="f-cdi" min="0" step="0.05"></label>
+        <label>Nossa taxa (% do ganho extra)<input type="number" id="f-sucesso" min="0" max="100" step="1" value="20"></label>
+      </fieldset>
+      <p class="nota" id="descartados-info"></p>
+    </form>
+
+    <div class="pilha">
+      <div class="card erro" id="erro" hidden></div>
+      <div class="card" id="resultado">
+        <div class="rotulo" id="hero-rotulo"></div>
+        <div class="hero" id="hero"></div>
+        <div class="rotulo" id="hero-sub"></div>
+        <div class="tiles">
+          <div class="tile"><div class="rotulo">Ficar onde está (líquido no fim)</div><div class="valor" id="t-ficar"></div></div>
+          <div class="tile"><div class="rotulo">Migrar (líquido no fim)</div><div class="valor" id="t-migrar"></div></div>
+          <div class="tile"><div class="rotulo"><span class="chave" style="background: var(--s1)"></span>Cliente fica com</div><div class="valor" id="t-cliente"></div></div>
+          <div class="tile"><div class="rotulo"><span class="chave" style="background: var(--s2)"></span><span id="t-taxa-rotulo">Nossa taxa</span></div><div class="valor" id="t-taxa"></div></div>
+        </div>
+        <div class="segmentos" id="segmentos" role="img"></div>
+        <p class="ir" id="ir"></p>
+      </div>
+
+      <div class="card">
+        <h2>Plano de migração</h2>
+        <div class="tabela"><table id="plano"></table></div>
+        <p class="nota">Um CDB por conglomerado, e o valor aplicado faz principal + rendimento bruto chegarem no máximo ao limite do FGC no fim do prazo. "Descartar" tira a opção do plano (fica salvo neste navegador).</p>
+      </div>
+
+      <div class="card">
+        <h2>Atenção</h2>
+        <ul class="avisos" id="avisos"></ul>
+      </div>
+
+      <figure class="card" style="margin: 0">
+        <h2 id="curva-titulo">Ganho extra da migração por prazo</h2>
+        <div id="curva"></div>
+        <p class="nota">Para cada prazo, o melhor plano com os mesmos dados. As marcas de 180, 360 e 720 dias são as viradas do IR; 360 e 1080 dias são as faixas de prazo do Open Finance, por isso a curva salta nelas. Ganho zero quer dizer que ficar rende mais.
+          <button class="link" id="curva-tabela-botao" type="button">Ver como tabela</button></p>
+        <div class="tabela" id="curva-tabela" hidden></div>
+      </figure>
+    </div>
+  </section>
+
+  <section id="aba-ranking" hidden>
+    <div class="card">
+      <div class="filtros">
+        <label>Público<select id="r-publico"><option value="PF" selected>pessoa física</option><option value="PJ">pessoa jurídica</option><option value="todos">todos</option></select></label>
+        <label>Indexador<select id="r-indexador"></select></label>
+        <label>Resgate<select id="r-resgate"><option value="todos">todos</option><option value="DIARIA">liquidez diária</option><option value="DIARIA_PRAZO_CARENCIA">diária após carência</option><option value="DATA_VENCIMENTO">só no vencimento</option></select></label>
+        <label>Prazo<select id="r-prazo"><option value="todos">todos</option><option value="1_360">até 360 dias</option><option value="361_1080">361 a 1080 dias</option><option value="1081+">mais de 1080 dias</option></select></label>
+        <label>Onde comprar<select id="r-dist"></select></label>
+        <label>Emissor<input type="search" id="r-busca" placeholder="nome do emissor"></label>
+        <label>Ordenar por<select id="r-ordem"><option value="tip">taxa típica</option><option value="max">taxa máxima</option><option value="min">aplicação mínima</option><option value="emissor">emissor</option></select></label>
+        <label class="check"><input type="checkbox" id="r-descartados"> Mostrar descartados</label>
+      </div>
+      <p class="rotulo" id="r-contagem"></p>
+      <div class="tabela"><table id="ranking"></table></div>
+      <p class="nota">Taxas praticadas no mês anterior (M-1), não ofertas de hoje. A faixa mostra a menor e a maior taxa praticada; o ponto é a típica (mediana das operações). Linhas iguais em tudo, vendidas por mais de um distribuidor, aparecem uma vez com todos eles.</p>
+    </div>
+  </section>
+
+  <section id="aba-cobertura" class="pilha" hidden></section>
+</main>
+<div id="tooltip" role="tooltip" hidden></div>
+
+<script>/*__MOTOR__*/</script>
+<script>/*__DADOS__*/</script>
+<script>
+(function () {
+  "use strict";
+  const P = DADOS.parametros;
+  const $ = (id) => document.getElementById(id);
+  const SVG = "http://www.w3.org/2000/svg";
+
+  // ---------- montar elementos sem innerHTML (os nomes vêm de fora: textContent sempre) ----------
+  function el(tag, props, ...filhos) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    }
+    for (const f of filhos) if (f != null) n.append(f);
+    return n;
+  }
+  function svg(tag, attrs, pai) {
+    const n = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+    if (pai) pai.appendChild(n);
+    return n;
+  }
+
+  // ---------- formatos ----------
+  const nf = (d) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const NF0 = nf(0), NF1 = nf(1), NF2 = nf(2);
+  const brl = (v) => (v < 0 ? "−R$ " : "R$ ") + NF2.format(Math.abs(v));
+  const brl0 = (v) => (v < 0 ? "−R$ " : "R$ ") + NF0.format(Math.abs(v));
+  const curto = (k) => (Number.isInteger(Math.round(k * 10) / 10) ? NF0 : NF1).format(k);
+  const brlCurto = (v) => Math.abs(v) >= 1e6 ? "R$ " + curto(v / 1e6) + " mi" : Math.abs(v) >= 1e3 ? "R$ " + curto(v / 1e3) + " mil" : "R$ " + NF0.format(v);
+  const pct = (v) => { const x = v * 100; return (Math.abs(x - Math.round(x)) < 0.05 ? NF0.format(Math.round(x)) : NF1.format(x)) + "%"; };
+  function taxaTxt(r, idx) {
+    if (r == null) return "—";
+    if (idx === "CDI") return pct(r) + " do CDI";
+    if (idx === "PRE_FIXADO") return NF2.format(r * 100) + "% a.a.";
+    if (idx === "IPCA") return "IPCA + " + NF2.format(r * 100) + "%";
+    return (INDEX[idx] || idx) + " " + NF2.format(r * 100) + "%";
+  }
+  const dataBR = (iso) => iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4);
+  const PRAZO = { "1_360": "até 360 dias", "361_1080": "361 a 1080 dias", "1081+": "mais de 1080 dias" };
+  const RESGATE = { DIARIA: "liquidez diária", DIARIA_PRAZO_CARENCIA: "diária após carência", DATA_VENCIMENTO: "só no vencimento" };
+  const INDEX = { CDI: "% do CDI", PRE_FIXADO: "prefixado", IPCA: "IPCA +", OUTROS: "outros", IGP_M: "IGP-M", SELIC: "Selic", TR: "TR" };
+
+  // ---------- dados ----------
+  const C = DADOS.catalogo;
+  const [TMIN, TMAX] = DADOS.taxa_valida;
+  const LINHAS = C.linhas.map((l) => {
+    const o = {};
+    C.campos.forEach((c, j) => { const v = l[j]; o[c] = C.textos[c] && v !== null ? C.textos[c][v] : v; });
+    o.chave = [o.dist, o.emissor, o.indexador, o.taxaTip, o.taxaMin, o.taxaMax, o.prazo, o.carencia, o.resgate, o.valorMin, o.publico].join("|");
+    o.simulavel = o.publico === "PF" && o.indexador === "CDI" && !o.status && o.fonteTip === "mediana das operações" && o.taxaTip >= TMIN && o.taxaTip <= TMAX;
+    return o;
+  });
+
+  const CHAVE_LS = "letras-miudas-br:descartados";
+  let descartados = new Set();
+  try { descartados = new Set(JSON.parse(localStorage.getItem(CHAVE_LS) || "[]")); } catch (_) { /* sem armazenamento */ }
+  function alterna(chave) {
+    if (descartados.has(chave)) descartados.delete(chave); else descartados.add(chave);
+    try { localStorage.setItem(CHAVE_LS, JSON.stringify([...descartados])); } catch (_) { /* segue sem salvar */ }
+    atualiza();
+  }
+
+  // ---------- cabeçalho e abas ----------
+  $("subtitulo").textContent = `Taxas praticadas em ${DADOS.mes_praticado} (Open Finance, coleta de ${dataBR(DADOS.dia_of)}) · CDI de ${NF2.format(DADOS.cdi.valor * 100)}% ao ano em ${dataBR(DADOS.cdi.data_ref)} (BCB, série ${P.cdi.serie_sgs}) · página gerada em ${DADOS.gerado_em.replace("T", " às ")}`;
+  $("f-cdi").value = (DADOS.cdi.valor * 100).toFixed(2);
+  function abre(aba) {
+    for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", String(b.dataset.aba === aba));
+    for (const s of ["simulador", "ranking", "cobertura"]) $("aba-" + s).hidden = s !== aba;
+    if (aba === "simulador") desenhaCurva();
+  }
+  for (const b of document.querySelectorAll("nav button")) b.addEventListener("click", () => { abre(b.dataset.aba); history.replaceState(null, "", "#" + b.dataset.aba); });
+
+  // ---------- simulador ----------
+  const num = (id) => parseFloat(String($(id).value).replace(",", "."));
+  function entrada() {
+    return {
+      valorBruto: num("f-saldo"), valorAplicado: num("f-aplicado"), diasAplicado: Math.round(num("f-dias")),
+      pctAtual: num("f-taxa") / 100, liquidezAtual: $("f-liq").checked, horizonte: Math.round(num("f-prazo")),
+      soLiquidez: $("f-so-liq").checked, cdiAA: num("f-cdi") / 100, taxaRef: $("f-ref").value,
+      taxaSucesso: Math.min(Math.max(num("f-sucesso"), 0), 100) / 100,
+    };
+  }
+  const alternativas = () => LINHAS.filter((o) => o.simulavel && !descartados.has(o.chave));
+  let ultimo = null;
+
+  function simular() {
+    const e = entrada();
+    const r = Motor.simula(e, alternativas(), P);
+    ultimo = { e, r };
+    $("erro").hidden = !r.erro;
+    $("resultado").hidden = !!r.erro;
+    if (r.erro) { $("erro").textContent = r.erro; return; }
+    const grupos = new Set(r.pernas.map((p) => p.alt.grupo)).size;
+    $("hero-rotulo").textContent = `Ganho extra líquido em ${NF0.format(e.horizonte)} dias, migrando`;
+    $("hero").textContent = brl(r.ganho);
+    $("hero-sub").textContent = r.pernas.length
+      ? `${brl(r.aplicado)} em ${r.pernas.length} CDB${r.pernas.length > 1 ? "s" : ""} de ${grupos} conglomerado${grupos > 1 ? "s" : ""}, escolhidos entre ${NF0.format(r.candidatas)} opções que rendem mais que ficar`
+      : "Nenhuma opção compatível rende mais do que ficar.";
+    $("t-ficar").textContent = brl(r.ficar);
+    $("t-migrar").textContent = brl(r.migrar);
+    $("t-cliente").textContent = brl(r.cliente);
+    $("t-taxa-rotulo").textContent = `Nossa taxa (${pct(e.taxaSucesso)} do ganho)`;
+    $("t-taxa").textContent = brl(r.taxa);
+    const seg = $("segmentos");
+    seg.textContent = "";
+    if (r.ganho > 0) {
+      seg.append(el("span", { style: `flex: ${r.cliente} 1 0; background: var(--s1)`, title: `Cliente: ${brl(r.cliente)}` }),
+                 el("span", { style: `flex: ${r.taxa} 1 0; background: var(--s2)`, title: `Nossa taxa: ${brl(r.taxa)}` }));
+      seg.setAttribute("aria-label", `Ganho extra de ${brl(r.ganho)}: ${brl(r.cliente)} para o cliente e ${brl(r.taxa)} de taxa`);
+    }
+    $("ir").textContent = `IR: ficando, ${pct(r.irFicar)} no fim (${NF0.format(e.diasAplicado + e.horizonte)} dias de aplicação). ` +
+      `Migrando, ${pct(r.irHoje)} hoje sobre o que o CDB atual já rendeu (${brl(r.irPagoHoje)}) e ${pct(r.irNovo)} no CDB novo, porque a contagem do prazo recomeça.`;
+    desenhaPlano(e, r);
+    desenhaAvisos(e, r);
+    const n = descartados.size;
+    $("descartados-info").textContent = "";
+    if (n) $("descartados-info").append(`${n} opç${n > 1 ? "ões descartadas" : "ão descartada"}. `,
+      el("button", { class: "link", type: "button", text: "Restaurar todas", onclick: () => { descartados.clear(); try { localStorage.removeItem(CHAVE_LS); } catch (_) {} atualiza(); } }));
+  }
+
+  function celulaTaxa(o, r) {
+    return el("td", {}, taxaTxt(r ?? o.taxaTip, o.indexador),
+      el("span", { class: "pequeno", text: o.taxaMin != null ? `praticado: ${taxaTxt(o.taxaMin, o.indexador)} a ${taxaTxt(o.taxaMax, o.indexador)}` : o.fonteTip }));
+  }
+
+  function desenhaPlano(e, r) {
+    const t = $("plano");
+    t.textContent = "";
+    t.append(el("thead", {}, el("tr", {},
+      el("th", { text: "Onde comprar" }), el("th", { text: "Emissor" }), el("th", { text: "Taxa" }),
+      el("th", { text: "Prazo e resgate" }), el("th", { class: "num", text: "Aplicação mínima" }),
+      el("th", { class: "num", text: "Aplicar" }), el("th", { class: "num", text: "Líquido no fim" }),
+      el("th", { class: "num", text: "Ganho vs. ficar" }), el("th", { text: "FGC no fim" }), el("th", {}))));
+    const corpo = el("tbody");
+    const limite = P.fgc.limite_por_conglomerado;
+    for (const p of r.pernas) {
+      const o = p.alt;
+      const uso = Math.min(p.brutoFim / limite, 1);
+      corpo.append(el("tr", {},
+        el("td", { text: o.dist }),
+        el("td", {}, o.emissor, el("span", { class: "pequeno", text: "conglomerado: " + o.grupoNome })),
+        celulaTaxa(o, p.r),
+        el("td", {}, PRAZO[o.prazo] || o.prazo, el("span", { class: "pequeno", text: (RESGATE[o.resgate] || o.resgate) + (o.resgate === "DIARIA_PRAZO_CARENCIA" ? `, carência ${PRAZO[o.carencia] || o.carencia}` : "") })),
+        el("td", { class: "num", text: brl(o.valorMin) }),
+        el("td", { class: "num", text: brl(p.aplica) }),
+        el("td", { class: "num", text: brl(p.liquidoFim) }),
+        el("td", { class: "num", text: brl(p.ganho) }),
+        el("td", { class: "num", title: `Principal + rendimento bruto no fim: ${brl(p.brutoFim)} de ${brl(limite)}` },
+          el("span", { class: "medidor" }, el("span", { style: `width: ${(uso * 100).toFixed(1)}%` })), pct(uso)),
+        el("td", {}, el("button", { class: "x", type: "button", text: "Descartar", title: "Tirar esta opção do plano", onclick: () => alterna(o.chave) }))));
+    }
+    if (r.resto > 0) {
+      corpo.append(el("tr", {},
+        el("td", { text: "Fica no CDB atual" }), el("td", { text: "—" }), el("td", { text: taxaTxt(e.pctAtual, "CDI") }),
+        el("td", { text: "—" }), el("td", { class: "num", text: "—" }),
+        el("td", { class: "num", text: brl(r.resto) }), el("td", { class: "num", text: brl(r.resto * r.s) }),
+        el("td", { class: "num", text: brl(0) }), el("td", {}), el("td", {})));
+    }
+    corpo.append(el("tr", { class: "total" },
+      el("td", { text: "Total, depois do IR pago hoje" }), el("td", {}), el("td", {}), el("td", {}), el("td", {}),
+      el("td", { class: "num", text: brl(r.aplicado + r.resto) }), el("td", { class: "num", text: brl(r.migrar) }),
+      el("td", { class: "num", text: brl(r.ganho) }), el("td", {}), el("td", {})));
+    t.append(corpo);
+  }
+
+  function desenhaAvisos(e, r) {
+    const ul = $("avisos");
+    ul.textContent = "";
+    const item = (texto) => ul.append(el("li", {}, el("span", { class: "icone", "aria-hidden": "true", text: "⚠" }), el("span", { text: texto })));
+    item(`As taxas são as praticadas em ${DADOS.mes_praticado}, não ofertas de hoje. O Open Finance não informa teto de valor, "só para novos clientes" nem validade: confira cada CDB na prateleira do distribuidor antes de migrar e descarte o que não valer para o cliente. Taxa muito acima de 130% do CDI costuma ser promoção com essas condições.`);
+    if (r.pernas.some((p) => p.alt.resgate !== "DIARIA"))
+      item("O Open Finance dá o vencimento só em faixas (até 360 dias, 361 a 1080, mais de 1080). Para CDB sem liquidez diária, a conta supõe que ele vence no fim do prazo escolhido: confira o vencimento exato.");
+    for (const a of r.avisos) item(a);
+  }
+
+  // ---------- curva: ganho extra por prazo ----------
+  let pontosCurva = [];
+  function escala(max) {
+    const bruto = max / 4, p = Math.pow(10, Math.floor(Math.log10(bruto)));
+    const passo = [1, 2, 2.5, 5, 10].map((k) => k * p).find((s) => s >= bruto);
+    return { passo, topo: Math.ceil(max / passo) * passo };
+  }
+  function desenhaCurva() {
+    const caixa = $("curva");
+    if (!ultimo || ultimo.r.erro || caixa.offsetParent === null) return;
+    const { e, r } = ultimo;
+    const maxDias = Math.max(1800, Math.ceil(e.horizonte / 30) * 30);
+    pontosCurva = Motor.curva(e, alternativas(), P, 30, maxDias).filter((p) => p[1] !== null);
+    if (!pontosCurva.length) return;
+    caixa.textContent = "";
+    const W = Math.max(caixa.clientWidth, 320), H = 240, m = { t: 22, r: 18, b: 30, l: 70 };
+    const yMax = Math.max(...pontosCurva.map((p) => p[1]), r.ganho, 100);
+    const { passo, topo } = escala(yMax);
+    const x = (d) => m.l + (d / maxDias) * (W - m.l - m.r);
+    const y = (v) => m.t + (1 - v / topo) * (H - m.t - m.b);
+    const s = svg("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Ganho extra da migração por prazo, de 30 a ${maxDias} dias` }, caixa);
+    for (let v = 0; v <= topo + 1e-9; v += passo) {
+      svg("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: v === 0 ? "base" : "grade-h" }, s);
+      svg("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, s).textContent = brlCurto(v);
+    }
+    for (const d of [180, 360, 720, 1080, 1440, 1800].filter((d) => d <= maxDias)) {
+      svg("line", { x1: x(d), x2: x(d), y1: y(0), y2: y(0) + 4, class: "base" }, s);
+      svg("text", { x: x(d), y: H - 10, "text-anchor": x(d) > W - 50 ? "end" : "middle" }, s).textContent = NF0.format(d) + " dias";
+    }
+    const caminho = pontosCurva.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("");
+    svg("path", { d: `${caminho}L${x(pontosCurva[pontosCurva.length - 1][0]).toFixed(1)},${y(0)}L${x(pontosCurva[0][0]).toFixed(1)},${y(0)}Z`, class: "area" }, s);
+    svg("path", { d: caminho, class: "linha" }, s);
+    // o prazo escolhido, com o valor exato
+    const px = x(e.horizonte), py = y(r.ganho);
+    svg("circle", { cx: px, cy: py, r: 4, class: "ponto" }, s);
+    const rot = svg("text", { x: px, y: py - 10, "text-anchor": px > W - 120 ? "end" : "middle", class: "rotulo-dado" }, s);
+    rot.textContent = `${brl0(r.ganho)} em ${NF0.format(e.horizonte)} dias`;
+    // mira + tooltip
+    const mira = svg("line", { y1: m.t, y2: y(0), class: "mira", visibility: "hidden" }, s);
+    const marca = svg("circle", { r: 4, class: "ponto", visibility: "hidden" }, s);
+    const alvo = svg("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: y(0) - m.t, fill: "transparent" }, s);
+    const tip = $("tooltip");
+    alvo.addEventListener("pointermove", (ev) => {
+      const caixaSvg = s.getBoundingClientRect();
+      const d = ((ev.clientX - caixaSvg.left - m.l) / (W - m.l - m.r)) * maxDias;
+      let melhor = pontosCurva[0];
+      for (const p of pontosCurva) if (Math.abs(p[0] - d) < Math.abs(melhor[0] - d)) melhor = p;
+      mira.setAttribute("x1", x(melhor[0])); mira.setAttribute("x2", x(melhor[0])); mira.setAttribute("visibility", "visible");
+      marca.setAttribute("cx", x(melhor[0])); marca.setAttribute("cy", y(melhor[1])); marca.setAttribute("visibility", "visible");
+      tip.textContent = "";
+      tip.append(el("strong", { text: brl(melhor[1]) }), `ganho extra em ${NF0.format(melhor[0])} dias`);
+      tip.hidden = false;
+      tip.style.left = Math.min(ev.clientX + 12, window.innerWidth - 200) + "px";
+      tip.style.top = ev.clientY - 44 + "px";
+    });
+    alvo.addEventListener("pointerleave", () => { tip.hidden = true; mira.setAttribute("visibility", "hidden"); marca.setAttribute("visibility", "hidden"); });
+    const zero = pontosCurva.find((p) => p[1] > 0.005);
+    $("curva-titulo").textContent = zero
+      ? `Ganho extra da migração por prazo: compensa a partir de ${NF0.format(zero[0])} dias`
+      : "Ganho extra da migração por prazo: em nenhum prazo compensa migrar";
+    if (!$("curva-tabela").hidden) tabelaCurva();
+  }
+  function tabelaCurva() {
+    const caixa = $("curva-tabela");
+    caixa.textContent = "";
+    caixa.append(el("table", {}, el("thead", {}, el("tr", {}, el("th", { class: "num", text: "Prazo (dias)" }), el("th", { class: "num", text: "Ganho extra" }))),
+      el("tbody", {}, ...pontosCurva.map((p) => el("tr", {}, el("td", { class: "num", text: NF0.format(p[0]) }), el("td", { class: "num", text: brl(p[1]) }))))));
+  }
+  $("curva-tabela-botao").addEventListener("click", () => {
+    const caixa = $("curva-tabela");
+    caixa.hidden = !caixa.hidden;
+    $("curva-tabela-botao").textContent = caixa.hidden ? "Ver como tabela" : "Esconder tabela";
+    if (!caixa.hidden) tabelaCurva();
+  });
+
+  // ---------- ranking ----------
+  const opcoes = (sel, pares) => { for (const [v, t] of pares) sel.append(el("option", { value: v, text: t })); };
+  opcoes($("r-indexador"), [["CDI", "% do CDI"], ["PRE_FIXADO", "prefixado"], ["IPCA", "IPCA +"], ["todos", "todos"],
+    ...DADOS.resumo.por_indexador.map(([k]) => k).filter((k) => !["CDI", "PRE_FIXADO", "IPCA"].includes(k)).map((k) => [k, INDEX[k] || k])]);
+  opcoes($("r-dist"), [["todos", "todos"], ...DADOS.resumo.por_distribuidor.map((d) => [d.dist, d.dist])]);
+
+  function quantil(vs, q) { if (!vs.length) return null; const a = [...vs].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(q * (a.length - 1)))]; }
+  function glifo(o, lo, hi) {
+    const W = 130, H = 16, pad = 6, fim = W - 14;
+    const s = document.createElementNS(SVG, "svg");
+    s.setAttribute("width", W); s.setAttribute("height", H);
+    if (o.taxaMin == null || lo == null || hi <= lo) return s;
+    const x = (v) => pad + (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo) * (fim - pad);
+    svg("line", { x1: x(o.taxaMin), x2: x(o.taxaMax), y1: H / 2, y2: H / 2, class: "faixa" }, s);
+    if (o.taxaMax > hi) svg("path", { d: `M${W - 7},${H / 2 - 4}L${W - 3},${H / 2}L${W - 7},${H / 2 + 4}`, class: "seta" }, s);
+    if (o.taxaTip != null) svg("circle", { cx: x(o.taxaTip), cy: H / 2, r: 4, class: "ponto" }, s);
+    const t = svg("title", {}, s);
+    t.textContent = `mínima ${taxaTxt(o.taxaMin, o.indexador)} · típica ${taxaTxt(o.taxaTip, o.indexador)} · máxima ${taxaTxt(o.taxaMax, o.indexador)}`;
+    return s;
+  }
+
+  function desenhaRanking() {
+    const f = {
+      publico: $("r-publico").value, indexador: $("r-indexador").value, resgate: $("r-resgate").value,
+      prazo: $("r-prazo").value, dist: $("r-dist").value, busca: $("r-busca").value.trim().toLowerCase(),
+      ordem: $("r-ordem").value, comDescartados: $("r-descartados").checked,
+    };
+    const linhas = LINHAS.filter((o) =>
+      (f.publico === "todos" || o.publico === f.publico) && (f.indexador === "todos" || o.indexador === f.indexador) &&
+      (f.resgate === "todos" || o.resgate === f.resgate) && (f.prazo === "todos" || o.prazo === f.prazo) &&
+      (f.dist === "todos" || o.dist.split("; ").includes(f.dist)) && (!f.busca || o.emissor.toLowerCase().includes(f.busca)) &&
+      (f.comDescartados || !descartados.has(o.chave)));
+    const v = (x) => (x == null ? -Infinity : x);
+    const ordem = {
+      tip: (a, b) => v(b.taxaTip) - v(a.taxaTip) || a.valorMin - b.valorMin,
+      max: (a, b) => v(b.taxaMax) - v(a.taxaMax),
+      min: (a, b) => (a.valorMin ?? Infinity) - (b.valorMin ?? Infinity) || v(b.taxaTip) - v(a.taxaTip),
+      emissor: (a, b) => a.emissor.localeCompare(b.emissor, "pt-BR") || v(b.taxaTip) - v(a.taxaTip),
+    }[f.ordem];
+    // primeiro o que tem praticado confiável (operação no mês, emissor em funcionamento, taxa válida)
+    const confiavel = (o) => !o.status && o.fonteTip === "mediana das operações" && (o.indexador !== "CDI" || (o.taxaTip >= TMIN && o.taxaTip <= TMAX));
+    linhas.sort((a, b) => confiavel(b) - confiavel(a) || ordem(a, b));
+    const registros = linhas.reduce((t, o) => t + o.n, 0);
+    const MAX = 300;
+    $("r-contagem").textContent = `${NF0.format(linhas.length)} combinações (${NF0.format(registros)} registros do Open Finance)` + (linhas.length > MAX ? `; mostrando as ${MAX} primeiras` : "");
+    const umIndexador = f.indexador !== "todos";
+    // escala da faixa: as linhas exibidas; no CDI, no máximo até o teto de taxa válida (300%)
+    const vis = linhas.slice(0, MAX), maximos = vis.map((o) => o.taxaMax).filter((x) => x != null);
+    const lo = umIndexador ? quantil(vis.map((o) => o.taxaMin).filter((x) => x != null), 0.02) : null;
+    const hi = umIndexador && maximos.length ? Math.min(Math.max(...maximos), f.indexador === "CDI" ? TMAX : Infinity) : null;
+    const e = ultimo && !ultimo.r.erro ? ultimo.e : null;
+    const t = $("ranking");
+    t.textContent = "";
+    t.append(el("thead", {}, el("tr", {},
+      el("th", { class: "num", text: "Taxa típica" }), umIndexador ? el("th", { text: "Praticado (mín · típica · máx)" }) : null,
+      el("th", { text: "Emissor" }), el("th", { text: "Onde comprar" }), el("th", { text: "Prazo" }), el("th", { text: "Resgate" }),
+      el("th", { class: "num", text: "Aplicação mínima" }),
+      el("th", { class: "num", text: e ? `Líquido em ${NF0.format(e.horizonte)} dias, por R$ 10 mil` : "Líquido por R$ 10 mil" }),
+      el("th", { text: "Situação" }), el("th", {}))));
+    const corpo = el("tbody");
+    for (const o of vis) {
+      let liquido = "—";
+      if (e && o.simulavel) {
+        const du = Motor.diasUteis(e.horizonte, P);
+        const G = Motor.fatorCDI(o.taxaTip, e.cdiAA, du, P);
+        liquido = brl(10000 * (1 - Motor.aliquotaIR(e.horizonte, P)) * (G - 1));
+      }
+      const situacao = o.status || (o.simulavel ? "no simulador" : o.taxaTip == null ? "sem taxa publicada" : o.indexador !== "CDI" ? "fora do simulador (não é % do CDI)" : o.publico !== "PF" ? "pessoa jurídica" : o.fonteTip !== "mediana das operações" ? "fora do simulador (sem operação no mês)" : "taxa fora do padrão (" + taxaTxt(o.taxaTip, o.indexador) + ")");
+      const fora = descartados.has(o.chave);
+      corpo.append(el("tr", { class: fora ? "descartado" : null },
+        el("td", { class: "num" }, taxaTxt(o.taxaTip, o.indexador), el("span", { class: "pequeno", text: o.fonteTip === "mediana das operações" ? "" : o.fonteTip })),
+        umIndexador ? el("td", {}, glifo(o, lo, hi), el("span", { class: "pequeno", text: o.taxaMin != null ? `${taxaTxt(o.taxaMin, o.indexador)} a ${taxaTxt(o.taxaMax, o.indexador)}` : "" })) : null,
+        el("td", {}, o.emissor, el("span", { class: "pequeno", text: o.grupoNome ? "conglomerado: " + o.grupoNome : "" })),
+        el("td", { text: o.dist }),
+        el("td", { text: PRAZO[o.prazo] || o.prazo || "—" }),
+        el("td", {}, RESGATE[o.resgate] || o.resgate || "—", el("span", { class: "pequeno", text: o.resgate === "DIARIA_PRAZO_CARENCIA" ? "carência " + (PRAZO[o.carencia] || o.carencia) : "" })),
+        el("td", { class: "num", text: o.valorMin != null ? brl(o.valorMin) : "—" }),
+        el("td", { class: "num", text: liquido }),
+        el("td", { text: situacao }),
+        el("td", {}, o.simulavel ? el("button", { class: "x", type: "button", text: fora ? "Restaurar" : "Descartar", onclick: () => alterna(o.chave) }) : null)));
+    }
+    t.append(corpo);
+  }
+
+  // ---------- cobertura e regras ----------
+  function desenhaCobertura() {
+    const R = DADOS.resumo, U = DADOS.universo, caixa = $("aba-cobertura");
+    const tile = (rotulo, valor, nota) => el("div", { class: "tile" }, el("div", { class: "rotulo", text: rotulo }), el("div", { class: "valor", text: valor }), nota ? el("div", { class: "rotulo", text: nota }) : null);
+    caixa.append(el("div", { class: "card" },
+      el("h2", { text: `CDB no Open Finance (coleta de ${dataBR(DADOS.dia_of)}, praticado em ${DADOS.mes_praticado})` }),
+      el("div", { class: "tiles" },
+        tile("Registros de CDB", NF0.format(R.linhas), `${NF0.format(R.pf)} para pessoa física; ${NF0.format(R.combinacoes)} combinações distintas`),
+        tile("Distribuidores", NF0.format(R.distribuidores), "marcas que publicam CDB"),
+        tile("Emissores identificados", NF0.format(R.emissores), "no cadastro do BCB, em funcionamento"),
+        tile("No simulador", NF0.format(R.combinacoes_simulaveis), `combinações de ${NF0.format(R.emissores_simulaveis)} emissores (PF, % do CDI, taxa válida)`)),
+      U ? el("p", { class: "nota", text: `Universo: ${NF0.format(U.no_of)} de ${NF0.format(U.n)} instituições que captam depósito a prazo têm CDB no Open Finance (${pct(U.saldo_no_of / U.saldo_n)} do saldo de depósito a prazo), pelo relatório de cobertura de ${dataBR(U.data_of)}.` }) : null));
+
+    const dist = el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Distribuidor (marca)" }), el("th", { class: "num", text: "Registros de CDB" }),
+      el("th", { class: "num", text: "Emissores" }), el("th", { class: "num", text: "Sem taxa" }), el("th", { class: "num", text: "No simulador" }))),
+      el("tbody", {}, ...R.por_distribuidor.map((d) => el("tr", {}, el("td", { text: d.dist }), el("td", { class: "num", text: NF0.format(d.registros) }),
+        el("td", { class: "num", text: NF0.format(d.emissores) }), el("td", { class: "num", text: NF0.format(d.sem_taxa) }), el("td", { class: "num", text: NF0.format(d.simulaveis) })))));
+    caixa.append(el("div", { class: "card" }, el("h2", { text: "Prateleira de cada distribuidor" }), el("div", { class: "tabela" }, dist),
+      el("p", { class: "nota", text: "A XP e as marcas ligadas a ela (Rico, Monte Bravo, Azimut, WHG, Clear) publicam só o Banco XP como emissor. O Inter publica todas as taxas zeradas, por isso nenhuma linha dele entra no simulador." })));
+
+    const SIT = { completo: "completo", completo_total_errado: "completo (o total declarado está errado)", incompleto: "incompleto: o servidor ignora a paginação e só entrega a 1ª página", falhou: "falhou", so_dados_de_exemplo: "só publica os dados fictícios do exemplo da especificação" };
+    const eps = el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Organização" }), el("th", { text: "Marcas" }), el("th", { text: "Situação" }), el("th", { class: "num", text: "Registros" }), el("th", { class: "num", text: "Total declarado" }))),
+      el("tbody", {}, ...DADOS.endpoints.map((p) => el("tr", {}, el("td", { text: p.organizacao }), el("td", { text: p.marcas }),
+        el("td", { text: (SIT[p.situacao] || p.situacao) + (p.espelho_de ? ` (espelho de ${p.espelho_de}: não conta duas vezes)` : "") + (p.erro ? `: ${p.erro.split(":")[0]}` : "") }),
+        el("td", { class: "num", text: NF0.format(p.linhas || 0) }), el("td", { class: "num", text: p.total_declarado != null ? NF0.format(p.total_declarado) : "—" })))));
+    const ok = DADOS.endpoints.filter((p) => p.situacao.startsWith("completo")).length;
+    caixa.append(el("div", { class: "card" }, el("h2", { text: `Endpoints de renda fixa bancária: ${ok} completos de ${DADOS.endpoints.length}` }), el("div", { class: "tabela" }, eps),
+      el("p", { class: "nota", text: "Registros = todos os produtos de renda fixa bancária do endpoint (CDB, RDB, LCI, LCA). Bradesco e Ágora devolvem sempre a 1ª página, qualquer que seja o parâmetro de paginação (testados 7 jeitos em 16/12/2026); a Midway recusa o acesso (HTTP 403). Nada disso foi contornado." })));
+
+    const fora = el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Emissor informado" }), el("th", { text: "Por que fica fora" }), el("th", { class: "num", text: "Registros" }))),
+      el("tbody", {}, ...R.fora_do_simulador.map((f) => el("tr", {}, el("td", { text: f.emissor }), el("td", { text: f.motivo }), el("td", { class: "num", text: NF0.format(f.linhas) })))));
+    caixa.append(el("div", { class: "card" }, el("h2", { text: "Emissores fora do simulador" }), el("div", { class: "tabela" }, fora),
+      el("p", { class: "nota", text: "CDB de banco em liquidação ainda aparece em prateleira (posição antiga) e não pode ser comprado. O Nubank informa como emissor a Nu Pagamentos, que é instituição de pagamento: fica fora até se confirmar o emissor." })));
+
+    const faixas = P.ir.faixas.map(([ate, a], i) => {
+      const de = i ? P.ir.faixas[i - 1][0] + 1 : 1;
+      return `${pct(a)} ${ate == null ? `acima de ${P.ir.faixas[i - 1][0]} dias` : `de ${de} a ${ate} dias`}`;
+    }).join("; ");
+    caixa.append(el("div", { class: "card" }, el("h2", { text: "Regras e método" }), el("ul", { class: "lista" },
+      el("li", {}, `IR na fonte pelo prazo da aplicação: ${faixas}. Fonte: `, el("a", { href: P.ir.fonte, text: "Lei 11.033/2004, art. 1º" }), `, conferida em ${dataBR(P.ir.conferido_em)}.`),
+      el("li", {}, `IOF: zero a partir do ${P.iof.zera_no_dia}º dia; antes disso o simulador avisa e não calcula. Fonte: `, el("a", { href: P.iof.fonte, text: "Decreto 6.306/2007, art. 32 e anexo" }), `, conferido em ${dataBR(P.iof.conferido_em)}.`),
+      el("li", {}, `FGC: até ${brl0(P.fgc.limite_por_conglomerado)} por CPF por instituição ou conglomerado, somando principal e rendimento; teto de ${brl0(P.fgc.teto_4_anos)} por CPF em 4 anos se mais de uma instituição quebrar. Fonte: `, el("a", { href: P.fgc.fonte, text: "FGC" }), `, conferido em ${dataBR(P.fgc.conferido_em)}. O conglomerado vem do cadastro do IF.data (${String(DADOS.cadastro.ifdata_anomes).slice(4)}/${String(DADOS.cadastro.ifdata_anomes).slice(0, 4)}).`),
+      el("li", { text: `CDI: série ${P.cdi.serie_sgs} do BCB (anualizado, base ${P.cdi.dias_uteis_ano} dias úteis), mantido constante no prazo; dias úteis ≈ dias corridos × ${P.cdi.dias_uteis_ano}/365.` }),
+      el("li", { text: "Taxa típica: a mediana das operações do mês, pelas 4 faixas que o Open Finance publica (valor e % das operações de cada faixa). Sem operação nas faixas, o ranking mostra a mínima publicada, mas a linha fica fora do simulador: sem operação no mês, não há taxa praticada (ex.: a Neon publicou 207% do CDI sem nenhuma operação em 11/2026)." }),
+      el("li", { text: `No simulador entram CDBs para pessoa física, em % do CDI (o "DI" de alguns bancos conta como CDI), de emissor em funcionamento no cadastro do BCB e com taxa típica entre ${pct(TMIN)} e ${pct(TMAX)} do CDI. Prefixados e IPCA+ aparecem no ranking, mas ficam fora da conta: compará-los exige a curva de juros, não um CDI constante.` }),
+      el("li", { text: "Prazo: CDB com liquidez diária precisa vencer depois do prazo escolhido; com carência, a carência precisa acabar antes; sem liquidez, o vencimento precisa cair na mesma faixa do prazo." }),
+      el("li", { text: "Simulação informativa, com taxas praticadas no mês anterior. Não é recomendação de investimento: confira taxa, prazo, teto de valor e público-alvo na prateleira do distribuidor." }))));
+  }
+
+  // ---------- liga tudo ----------
+  let espera = null;
+  function atualiza() { simular(); desenhaRanking(); desenhaCurva(); }
+  for (const n of document.querySelectorAll("#form input, #form select"))
+    n.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(atualiza, 200); });
+  for (const n of document.querySelectorAll(".filtros input, .filtros select"))
+    n.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(desenhaRanking, 150); });
+  window.addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(desenhaCurva, 200); });
+
+  desenhaCobertura();
+  simular();
+  desenhaRanking();
+  const inicial = (location.hash || "").slice(1);
+  abre(["simulador", "ranking", "cobertura"].includes(inicial) ? inicial : "simulador");
+})();
+</script>
+</body>
+</html>

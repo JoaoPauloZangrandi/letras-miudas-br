@@ -12,8 +12,12 @@ permitido, com regras: só nas contas do próprio usuário, com o login feito po
 CAPTCHA ou 2FA e só para ler a prateleira, sem nenhuma operação (ver `CLAUDE.md`). As fontes
 públicas vêm antes. **Foco: o mapeamento completo; a interface é secundária.**
 
-**Foco atual (desde 16/12/2026): só CDB, até cobrir 100% desse universo.** Fundos, LCI/LCA,
-crédito privado e Tesouro ficam para depois. O que o Passo 2 já coletou continua na base.
+**Foco atual (desde 17/12/2026): só CDB e só Open Finance.** A camada com login está pausada.
+O produto em construção é o **simulador de migração**: quem tem, por exemplo, R$ 100 mil num CDB a
+100% do CDI vê quanto ganharia a mais, já descontado o IR, migrando para os CDBs que pagam mais,
+até o limite do FGC por conglomerado. A ideia de negócio é cobrar uma parte desse ganho extra.
+Fundos, LCI/LCA, crédito privado e Tesouro ficam para depois; o que o Passo 2 coletou continua na
+base.
 
 ## Como funciona
 1. **Praticado:** os dados abertos do Open Finance mostram o que cada instituição oferece e
@@ -33,14 +37,89 @@ crédito privado e Tesouro ficam para depois. O que o Passo 2 já coletou contin
    `relatorios/cobertura_cdb.py`)
 4. Fechar as lacunas do CDB fora do Open Finance. Feito: fontes públicas varridas, as 68 lacunas
    classificadas com evidência (`cobertura/lacunas_cdb.csv`) e o coletor das prateleiras
-   públicas (`coleta/prateleiras.py`). Falta a camada com login: as prateleiras completas das
-   corretoras, nas contas do usuário
-5. Relatório "anunciado × praticado" (CDB)
-6. Motor de taxa efetiva, com testes
-7. Página mínima: ranking e calculadora
-8. Rodada diária automática
+   públicas (`coleta/prateleiras.py`). **Pausado em 17/12/2026** (o foco passou a ser só o Open
+   Finance); falta a camada com login, nas contas do usuário
+5. ✅ Painel do CDB no Open Finance (17/12/2026): simulador de migração, ranking com o praticado
+   (mínima, típica e máxima) e cobertura. Motor com testes (`painel/motor.js`, `tests/`), regras
+   conferidas na fonte (`motor/parametros.py`) e CDI do BCB (`coleta/cdi.py`)
+6. Rodada diária automática: Open Finance + CDI + painel, numa tarefa agendada do Windows
+7. Pré e IPCA+ no simulador, comparados pela curva de juros (hoje só entram no ranking)
+8. Letras miúdas das promoções (teto, "só conta nova") ao lado do praticado: as vitrines do
+   Passo 4 e, mais tarde, a camada com login
 
 Depois de 100% dos CDBs: os outros produtos.
+
+## Painel do CDB no Open Finance (17/12/2026)
+
+`uv run python -m relatorios.painel` grava `dados/painel.html`: uma página só, com os dados
+embutidos, que abre no navegador sem servidor. Ela tem três abas.
+
+- **Simulador de migração.** Entram o CDB atual do cliente (saldo bruto, valor aplicado, há
+  quantos dias, % do CDI, se tem liquidez) e o prazo em que o dinheiro vai ficar aplicado. Saem:
+  - o valor líquido no fim ficando e migrando, e o ganho extra;
+  - a nossa taxa (uma % do ganho extra, ajustável) e quanto fica com o cliente;
+  - o plano: um CDB por conglomerado, onde comprar cada um, e quanto aplicar em cada, de modo que
+    principal + rendimento bruto não passem do limite do FGC no fim do prazo;
+  - a curva do ganho extra por prazo, que mostra a partir de quando compensa migrar.
+
+  Migrar paga hoje o IR do que o CDB atual já rendeu, e a contagem do IR recomeça no CDB novo.
+  Por isso a migração pode não compensar em prazo curto. Cada opção tem o botão "Descartar"
+  (para promoção com teto ou só para conta nova), e o plano é refeito sem ela.
+- **Ranking.** Todos os CDBs do Open Finance, com filtros, a faixa praticada (mínima, típica e
+  máxima) e o líquido em N dias para cada R$ 10 mil.
+- **Cobertura e regras.** Os endpoints, a prateleira de cada distribuidor, os emissores fora do
+  simulador, as regras e o método.
+
+**Números da coleta de 16/12/2026 (praticado em 11/2026; CDI de 13,65% ao ano em 16/12/2026):**
+
+| | Registros | Combinações* | Emissores |
+|---|---|---|---|
+| CDB no Open Finance | 12.964 (9.453 para pessoa física) | 8.015 | 113 identificados |
+| No simulador | 1.672 | 1.049 | 105 |
+
+\* Linhas iguais em tudo menos o distribuidor viram uma só. A XP, por exemplo, repete o Banco XP
+em Rico, Monte Bravo, Azimut, WHG e Clear.
+
+Entram no simulador os CDBs que atendem a todas estas condições:
+- são para pessoa física;
+- pagam % do CDI (o "DI" de alguns bancos conta como CDI);
+- o emissor está em funcionamento no cadastro do BCB;
+- a taxa típica vem das operações do mês e fica entre 50% e 300% do CDI.
+
+Ficam de fora:
+- **Sem taxa nenhuma:** 864 registros. O Inter publica todos os 842 CDBs dele com as taxas zeradas.
+- **Emissor que não dá para usar:** 92 registros.
+  - Bancos em liquidação extrajudicial que ainda aparecem no Itaú: Pleno, Simpala, Will e Master.
+  - CNPJ que não é de emissor: o Nubank informa a Nu Pagamentos, que é instituição de pagamento.
+- **Sem operação no mês:** linhas que só trazem mínima e máxima. A Neon, por exemplo, publicou
+  207% do CDI sem nenhuma operação nas faixas em 11/2026.
+- **Prefixados e IPCA+:** aparecem no ranking, mas compará-los exige a curva de juros.
+
+**Exemplos (prazo de 365 dias, taxa típica):**
+- **R$ 100 mil:** aplicados há 400 dias a 100% do CDI, dos quais R$ 10 mil são rendimento.
+  - Ficando, o cliente tem R$ 110.102,50 no fim.
+  - Migrando para o CDB da Neon Financeira a 121% do CDI (vendido no Itaú, vencimento entre 361
+    e 1080 dias), tem R$ 111.822,25.
+  - O ganho extra é de R$ 1.719,75; com taxa de 20%, ficam R$ 343,95 para nós.
+- **R$ 1,2 milhão:** o plano usa 6 CDBs de 6 conglomerados (Neon, Banco XP, C6, Facta, RPW e
+  Paulista), e o ganho extra é de R$ 18.264,98.
+
+**Limites (o painel mostra cada um):**
+- **Praticado, não oferta de hoje:** as taxas são as praticadas no mês anterior, e o Open Finance
+  não traz teto de valor, "só para novos clientes" nem validade. As maiores taxas de prazo curto
+  (XP/Rico a 200% do CDI, Stone a 160%) têm cara de promoção: é preciso conferir na prateleira e
+  descartar se for o caso.
+- **Prazo em faixas:** o vencimento vem só como "até 360", "361 a 1080" ou "mais de 1080" dias.
+  Um CDB sem liquidez diária entra quando o prazo escolhido cai na faixa do vencimento, e a conta
+  supõe que ele vence no fim do prazo.
+- **Premissas da conta:**
+  - o CDI fica constante;
+  - os dias úteis são estimados por dias corridos × 252/365;
+  - o IOF não é calculado (o painel avisa quando o resgate cai antes do 30º dia).
+- **Regras:** IR, IOF e FGC estão em `motor/parametros.py`, cada uma com a fonte oficial e a data
+  em que foi conferida.
+
+É uma simulação informativa, não uma recomendação de investimento.
 
 ## Universo dos CDBs (16/12/2026)
 
@@ -281,7 +360,8 @@ Outras lacunas:
 
 **Observações sobre os dados, para a normalização (Passo 5 em diante):**
 - "DI" aparece como sinônimo de CDI (Itaú, Santander, PicPay, BRB).
-- O Inter publica máximo = 0 em todas as 888 linhas de renda fixa; para ele valem só as faixas.
+- O Inter publica máximo = 0 em todas as 888 linhas de renda fixa. Nos CDBs (842 linhas em
+  16/12/2026), também a mínima e as 4 faixas vêm zeradas: não há taxa do Inter no Open Finance.
 - Os pré-fixados (10.614) se concentram em XP, Rico, Monte Bravo e Itaú.
 - O % de operações das 4 faixas nem sempre soma 1.
 - Uma linha usa "Diário" no lugar do valor padrão "DIARIA".
@@ -337,4 +417,7 @@ uv run python -m coleta.bcb                              # universo do BCB: inst
 uv run python -m coleta.prateleiras                      # ofertas do dia: prateleiras e vitrines públicas
 uv run python -m fontes.varre_sites_emissores            # varre os sites dos emissores (descoberta, ~1 h)
 uv run python -m relatorios.cobertura_cdb                # cobertura dos CDBs ("X de N") + CSVs
+uv run python -m coleta.cdi                              # CDI do BCB (SGS 4389)
+uv run python -m relatorios.painel                       # gera dados/painel.html (abre no navegador)
+uv run pytest                                            # testes do motor do simulador (precisa do Node)
 ```

@@ -199,7 +199,7 @@ def vitrines_emissores():
 
 
 CANDIDATAS = [
-    ("CDI diário (BCB SGS)", cdi),
+    ("CDI anualizado (BCB SGS 4389)", cdi),
     ("Tesouro Direto (taxas)", tesouro),
     ("BCB instituições em funcionamento", bcb_instituicoes),
     ("IF.data cadastro (BCB)", ifdata_cadastro),

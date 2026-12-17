@@ -7,6 +7,12 @@
   ("X de N", quantos faltam, por quê). Interface e UX são secundárias.
 - **Foco atual (desde 16/12/2026): só CDB, até cobrir 100% desse universo** (medido por
   `relatorios/cobertura_cdb.py`). Nada de trabalho novo em outros produtos antes disso.
+- **Desde 17/12/2026 (decisão do usuário): só Open Finance por enquanto**; a camada com login
+  está pausada. O produto é o simulador de migração entre CDBs (`relatorios/painel.py` →
+  `dados/painel.html`): quanto o cliente ganha a mais, líquido de IR, migrando para CDBs melhores
+  dentro do limite do FGC por conglomerado. A ideia de negócio é cobrar uma % desse ganho extra.
+- O motor do simulador é um arquivo só, `painel/motor.js`: o painel usa e o pytest testa (via
+  Node) contra uma conta refeita em Python. Mudou a regra de cálculo, muda lá e nos testes.
 - Restrições: **custo zero**. A coleta é educada: sequencial, com pausa curta e User-Agent do
   projeto.
 - **Login (desde 16/12/2026): permitido, com regras.** O objetivo é mapear todos os CDBs do
@@ -22,8 +28,8 @@
   projeto não pode depender de terceiros.
 - Ler os termos de uso e o robots.txt de uma fonte nova antes de coletar.
 - Dados em `dados/` (fora do git): bruto diário em `raw/AAAA-MM-DD/` e base `letras.duckdb`.
-- Stack: Python + uv + requests + truststore + DuckDB (o pytest entra com o motor de taxa
-  efetiva). Evitar dependência nova sem necessidade.
+- Stack: Python + uv + requests + truststore + DuckDB + pytest (Node só para rodar o motor do
+  painel nos testes). Evitar dependência nova sem necessidade.
 - Ir um passo por vez seguindo o roteiro do README; mostrar o plano antes de construir e esperar
   o OK.
 - Nunca afirmar que uma fonte funciona sem rodar `uv run python fontes/teste_fontes.py`.
