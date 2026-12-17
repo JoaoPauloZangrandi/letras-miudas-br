@@ -42,7 +42,8 @@ base.
 5. ✅ Painel do CDB no Open Finance (17/12/2026): simulador de migração, ranking com o praticado
    (mínima, típica e máxima) e cobertura. Motor com testes (`painel/motor.js`, `tests/`), regras
    conferidas na fonte (`motor/parametros.py`) e CDI do BCB (`coleta/cdi.py`)
-6. Rodada diária automática: Open Finance + CDI + painel, numa tarefa agendada do Windows
+6. ✅ Rodada diária automática (17/12/2026): `atualizar.py` (Open Finance + CDI + painel) na
+   tarefa `letras-miudas-atualizar` do Windows, às 8h (`configurar_tarefa.ps1`)
 7. Pré e IPCA+ no simulador, comparados pela curva de juros (hoje só entram no ranking)
 8. Letras miúdas das promoções (teto, "só conta nova") ao lado do praticado: as vitrines do
    Passo 4 e, mais tarde, a camada com login
@@ -423,4 +424,9 @@ uv run python -m relatorios.cobertura_cdb                # cobertura dos CDBs ("
 uv run python -m coleta.cdi                              # CDI do BCB (SGS 4389)
 uv run python -m relatorios.painel                       # gera dados/painel.html (abre no navegador)
 uv run pytest                                            # testes do motor do simulador (precisa do Node)
+uv run python atualizar.py                               # rodada diária: Open Finance (CDB) + CDI + painel
+powershell -File configurar_tarefa.ps1                   # registra a tarefa diária do Windows (8h)
 ```
+A rodada diária grava o log em `atualizacao.log`. A tarefa `letras-miudas-atualizar` roda só com
+o usuário logado: não guarda senha e não precisa de administrador. Se o computador estiver
+desligado às 8h, ela roda assim que der.
