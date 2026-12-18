@@ -14,6 +14,11 @@ Fontes:
                         Leitor genérico: cada taxa cujo produto mais próximo no texto é o CDB, com o
                         trecho em volta. Prazo e aplicação mínima só são lidos quando estão colados
                         na taxa; o trecho guarda o resto (teto, condições).
+  promo_<distribuidor>  página pública da oferta de um distribuidor (campanha, página do CDB),
+                        da lista conferida à mão em fontes/promocoes.csv: as taxas acima de 110% do
+                        CDI no Open Finance, vendidas no canal do próprio grupo, conferidas no que a
+                        página anuncia hoje. O distribuidor é o nome da marca no Open Finance, para
+                        o painel ligar a oferta à linha. Mesmo leitor genérico, com trecho maior.
 
 Uso:
     uv run python -m coleta.prateleiras               # baixa hoje e carrega
@@ -28,6 +33,7 @@ import html
 import json
 import re
 import time
+import unicodedata
 import urllib.robotparser
 from datetime import date
 from urllib.parse import urlsplit
@@ -45,6 +51,9 @@ FONTES_FIXAS = {
                              "leitor": "novafutura", "minimo": 5},
 }
 VITRINES = RAIZ / "fontes" / "vitrines_emissores.csv"
+PROMOCOES = RAIZ / "fontes" / "promocoes.csv"
+MARGEM_PROMO = 260  # página de campanha: as condições ficam mais longe da taxa que numa tabela
+ANTES_DA_TAXA = 80  # página de campanha: até onde a manchete antes da taxa conta ("só para novos clientes")
 AGENTE_ROBOTS = "letras-miudas-br"
 PAUSA = 1.0
 MESES = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6,
@@ -61,8 +70,13 @@ PRAZO = re.compile(r"(\d{1,3}(?:\.\d{3})+|\d{1,4})\s*(dias|meses|m[êe]s|anos?)\
 VALOR = r"R\$\s*([\d.]+(?:,\d{2})?)(\s*mil\b)?"
 MINIMO = re.compile(r"(?:m[íi]nim[oa]|a partir de)\D{0,25}" + VALOR, re.I)
 MAXIMO = re.compile(r"(?:m[áa]xim[oa]|limite|at[ée])\D{0,25}" + VALOR, re.I)
-NOVOS = re.compile(r"novos?\s+clientes?|conta\s+nova|primeira\s+aplica", re.I)
+NOVOS = re.compile(r"novos?\s+(?:clientes?|investidores?)|conta\s+nova|primeira\s+aplica"
+                   r"|n[ãa]o\s+invest\w*\s+h[áa]\s+mais\s+de", re.I)
 POR_PERIODO = re.compile(r"\s*,?\s*(?:durante|por)\s+(?:os\s+primeiros\s+)?(\d{1,3})\s+(dias|meses|m[êe]s|anos?)\b", re.I)
+# "Aporte de R$ 1 mil a R$ 50 mil", "R$ 1 mil – R$ 50 mil": mínimo e teto juntos
+FAIXA_VALOR = re.compile(VALOR + r"\s*(?:a|–|—|-|até)\s*" + VALOR, re.I)
+# "prazo de 180 dias", "Prazo 180 dias": o prazo declarado longe da taxa, numa página de campanha
+PRAZO_DECLARADO = re.compile(r"\bprazo\s*(?:de\s+|:\s*)?((?:\d{1,3}(?:\.\d{3})+|\d{1,4})\s*(?:dias|meses|m[êe]s|anos?))\b", re.I)
 
 
 def numero_br(s):
@@ -168,6 +182,19 @@ def teto(depois):
     return None
 
 
+def reais(numero, mil):
+    v = numero_br(numero)
+    return v * 1000 if v is not None and mil else v
+
+
+def faixa_valor(depois):
+    """(mínimo, teto) de 'R$ 1 mil a R$ 50 mil'; a garantia do FGC não é faixa da oferta."""
+    for m in FAIXA_VALOR.finditer(depois):
+        if not re.search(r"FGC|garant", depois[max(0, m.start() - 60): m.end() + 20], re.I):
+            return reais(m.group(1), m.group(2)), reais(m.group(3), m.group(4))
+    return None, None
+
+
 def letras_miudas(depois):
     """Do texto logo depois da taxa (até a taxa seguinte): mínimo, teto e condições."""
     condicoes = []
@@ -175,21 +202,48 @@ def letras_miudas(depois):
         condicoes.append("só para novos clientes")
     if m := POR_PERIODO.match(depois):
         condicoes.append(f"taxa só nos primeiros {m.group(1)} {m.group(2).lower()}")
-    return valor(MINIMO.search(depois)), teto(depois), "; ".join(condicoes) or None
+    minimo, maximo = valor(MINIMO.search(depois)), teto(depois)
+    if minimo is None or maximo is None:
+        fmin, fmax = faixa_valor(depois)
+        minimo = fmin if minimo is None else minimo
+        maximo = fmax if maximo is None else maximo
+    return minimo, maximo, "; ".join(condicoes) or None
 
 
 def linhas_vitrine(fonte, cfg, b, dia):
     texto = visivel(b["html"])
     h = hash_texto(texto)
     linhas, vistas = [], {}
-    for taxa, ctx, pos in taxas_perto_de_cdb(texto, margem=160):
+    for taxa, ctx, pos in taxas_perto_de_cdb(texto, margem=cfg.get("margem", 160)):
         indexador, pct, pre, spread = le_taxa(taxa)
         depois = ctx[pos + len(taxa):]
         if proxima := TAXA.search(depois):
             depois = depois[:proxima.start()]
         minimo, maximo, condicoes = letras_miudas(depois)
+        if cfg.get("campanha") and "novos clientes" not in (condicoes or ""):
+            # manchete da campanha antes da taxa ("EXCLUSIVO PARA NOVOS CLIENTES CDB Safra 110% do CDI"),
+            # sem passar da taxa anterior nem do fim da frase anterior
+            antes = re.split(r"[.!?]\s", ctx[max(0, pos - ANTES_DA_TAXA):pos])[-1]
+            if anteriores := list(TAXA.finditer(antes)):
+                antes = antes[anteriores[-1].end():]
+            if NOVOS.search(antes):
+                condicoes = "; ".join(filter(None, ["só para novos clientes", condicoes]))
         prazo = prazo_colado(ctx, pos, taxa)
+        if prazo and (periodo := POR_PERIODO.match(depois)) and \
+                re.sub(r"\s+", " ", prazo).lower() == f"{periodo.group(1)} {periodo.group(2)}".lower():
+            prazo = None  # "160% do CDI por 3 meses": os 3 meses são o período da taxa, não o prazo do CDB
+        if not prazo and (declarado := PRAZO_DECLARADO.search(depois)):
+            prazo = declarado.group(1)
         chave = (indexador, pct, pre, spread, (prazo or "").lower().replace(".", ""))
+        if cfg.get("campanha") and chave not in vistas:
+            # página de campanha: a mesma taxa repetida em blocos (faixa do topo, versão de celular)
+            # é a mesma oferta; junta enquanto os prazos não se contradizem
+            for (i_, p_, r_, s_, pz), x in vistas.items():
+                if (i_, p_, r_, s_) == chave[:4] and (not pz or not chave[4] or pz == chave[4]):
+                    chave = (i_, p_, r_, s_, pz)
+                    if not pz and prazo:
+                        x["vencimento_texto"] = prazo
+                    break
         if chave in vistas:  # o mesmo bloco repetido na página (versão de celular, carrossel): completa
             x = vistas[chave]
             x["aplicacao_minima"] = x["aplicacao_minima"] or minimo
@@ -213,18 +267,41 @@ def linhas_vitrine(fonte, cfg, b, dia):
 LEITORES = {"novafutura": linhas_novafutura, "vitrine": linhas_vitrine}
 
 
+def slug(s):
+    sem = "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]+", "_", sem.lower()).strip("_")
+
+
 def fontes():
-    """Fontes do dia: as fixas mais as vitrines conferidas em fontes/vitrines_emissores.csv."""
+    """Fontes do dia: as fixas, as vitrines conferidas em fontes/vitrines_emissores.csv e as
+    páginas de oferta dos distribuidores em fontes/promocoes.csv."""
     todas = dict(FONTES_FIXAS)
+
+    def nova_chave(base):
+        chave, n = base, 2
+        while chave in todas:  # mais de uma página do mesmo emissor ou distribuidor
+            chave, n = f"{base}_{n}", n + 1
+        return chave
+
+    promocoes = []
+    if PROMOCOES.exists():
+        with PROMOCOES.open(encoding="utf-8") as f:
+            promocoes = list(csv.DictReader(f))
+    em_promocoes = {x["url"] for x in promocoes}
     if VITRINES.exists():
         with VITRINES.open(encoding="utf-8") as f:
             for x in csv.DictReader(f):
+                if x["url"] in em_promocoes:
+                    continue  # uma página, uma fonte: a de fontes/promocoes.csv, que liga a oferta ao distribuidor
                 c = x["cnpj8"].zfill(8)
-                chave, n = f"site_{c}", 2
-                while chave in todas:  # mais de uma página do mesmo emissor
-                    chave, n = f"site_{c}_{n}", n + 1
-                todas[chave] = {"distribuidor": "site do emissor", "url": x["url"], "leitor": "vitrine",
-                                "minimo": 1, "emissor_nome": x["emissor"], "emissor_cnpj8": c}
+                todas[nova_chave(f"site_{c}")] = {"distribuidor": "site do emissor", "url": x["url"], "leitor": "vitrine",
+                                                  "minimo": 1, "emissor_nome": x["emissor"], "emissor_cnpj8": c}
+    for x in promocoes:
+        # minimo (coluna do CSV) 0: página que não mostra CDB (ex.: Cofrinhos do Mercado Pago), lida e guardada mesmo assim
+        todas[nova_chave("promo_" + slug(x["distribuidor"]))] = {
+            "distribuidor": x["distribuidor"], "url": x["url"], "leitor": "vitrine", "minimo": int(x["minimo"]),
+            "emissor_nome": x["emissor"], "emissor_cnpj8": x["cnpj8"].zfill(8), "margem": MARGEM_PROMO,
+            "campanha": True, "observacao": x["observacao"]}
     return todas
 
 
@@ -246,11 +323,11 @@ def permitido(url, cache):
     return cache[p.netloc].can_fetch(AGENTE_ROBOTS, url)
 
 
-def baixa(dia, so=None):
+def baixa(dia, so=None, so_promocoes=False):
     pasta = pasta_do_dia(dia) / "prateleiras"
     bruto, robots = {}, {}
     for fonte, cfg in fontes().items():
-        if so and fonte not in so:
+        if (so and fonte not in so) or (so_promocoes and not cfg.get("campanha")):
             continue
         if not permitido(cfg["url"], robots):
             print(f"  {fonte}: o robots.txt não permite {cfg['url']}; pulada")
@@ -304,8 +381,12 @@ def main():
                     help="não acessa a rede: recarrega a base a partir do bruto da data")
     ap.add_argument("--fonte", action="append",
                     help="só esta fonte (ex.: site_58160789); pode repetir. Evita reler sites no mesmo dia")
+    ap.add_argument("--promocoes", action="store_true",
+                    help="só as páginas de fontes/promocoes.csv (a conferência diária das taxas acima de 110%%)")
     args = ap.parse_args()
-    bruto = le_bruto(args.data) if args.sem_baixar else baixa(args.data, args.fonte)
+    bruto = le_bruto(args.data) if args.sem_baixar else baixa(args.data, args.fonte, args.promocoes)
+    if args.sem_baixar and args.promocoes:
+        bruto = {k: b for k, b in bruto.items() if b["cfg"].get("campanha")}
     linhas, avisos = carrega(bruto, args.data)
     print(f"Carregadas em {BASE.relative_to(RAIZ)}: {len(linhas)} ofertas de {len(bruto)} fontes ({args.data})")
     for x in linhas:

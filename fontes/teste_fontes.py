@@ -10,8 +10,9 @@ Dois grupos:
                 são dados abertos regulados. Uma requisição por endpoint.
   CANDIDATAS    demais fontes: CDI (BCB/SGS), Tesouro Direto, instituições em funcionamento
                 (BCB), cadastro, depósitos a prazo e resumo do IF.data (BCB), lista do FGC, a
-                prateleira pública da Nova Futura (destaques de renda fixa) e as vitrines
-                dos emissores (fontes/vitrines_emissores.csv).
+                prateleira pública da Nova Futura (destaques de renda fixa), as vitrines
+                dos emissores (fontes/vitrines_emissores.csv) e as páginas de oferta dos
+                distribuidores (fontes/promocoes.csv).
 """
 import json
 import time
@@ -211,6 +212,40 @@ def vitrines_emissores():
     return f"{ok} de {len(lista)} vitrines com taxa de CDB", None, "; ".join(avisos) or None
 
 
+def paginas_promocoes():
+    """Páginas de oferta dos distribuidores (fontes/promocoes.csv): quantas mostram taxa de CDB hoje,
+    pelo mesmo leitor da coleta. As de `minimo` 0 (página que não mostra CDB) só precisam responder."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from coleta.prateleiras import fontes, linhas_vitrine, permitido
+    lista = {k: c for k, c in fontes().items() if c.get("campanha")}
+    robots, com_taxa, sem_taxa, falhas = {}, 0, [], []
+    for fonte, cfg in lista.items():  # uma por vez, com pausa
+        try:
+            if not permitido(cfg["url"], robots):
+                falhas.append(f"{cfg['distribuidor']} (robots.txt não permite)")
+                continue
+            r = get(cfg["url"])
+            r.raise_for_status()
+            if "charset" not in r.headers.get("content-type", "").lower():
+                r.encoding = r.apparent_encoding
+            n = len(linhas_vitrine(fonte, cfg, {"html": r.text, "url_final": r.url}, date.today()))
+            if n:
+                com_taxa += 1
+            elif cfg["minimo"]:
+                sem_taxa.append(cfg["distribuidor"])
+        except requests.HTTPError as e:
+            falhas.append(f"{cfg['distribuidor']} (HTTP {e.response.status_code})")
+        except requests.RequestException as e:
+            falhas.append(f"{cfg['distribuidor']} ({type(e).__name__})")
+        time.sleep(1)
+    if not com_taxa:
+        raise RuntimeError("nenhuma página de oferta mostrou taxa de CDB")
+    avisos = ([f"sem taxa hoje: {', '.join(sem_taxa)}"] if sem_taxa else []) + (
+        [f"não responderam: {', '.join(falhas)}"] if falhas else [])
+    return f"{com_taxa} de {len(lista)} páginas com taxa de CDB", None, "; ".join(avisos) or None
+
+
 CANDIDATAS = [
     ("CDI anualizado (BCB SGS 4389)", cdi),
     ("Tesouro Direto (taxas)", tesouro),
@@ -221,6 +256,7 @@ CANDIDATAS = [
     ("FGC associadas", fgc),
     ("Nova Futura, destaques de renda fixa", novafutura_destaques),
     ("Vitrines dos emissores", vitrines_emissores),
+    ("Páginas de oferta (promoções)", paginas_promocoes),
 ]
 
 

@@ -11,6 +11,11 @@
   está pausada. O produto é o simulador de migração entre CDBs (`relatorios/painel.py` →
   `dados/painel.html`): quanto o cliente ganha a mais, líquido de IR, migrando para CDBs melhores
   dentro do limite do FGC por conglomerado. A ideia de negócio é cobrar uma % desse ganho extra.
+- **Desde 18/12/2026 (decisão do usuário):** as taxas a partir de 110% do CDI são conferidas todo
+  dia nas páginas públicas das ofertas (`fontes/promocoes.csv`, `coleta.prateleiras --promocoes`,
+  uma leitura por página por dia). Página nova na lista só depois de ler robots.txt e termos de
+  uso; a nota de cada página é conferida à mão com o texto dela, e as ofertas lidas com
+  `auditoria/audita_ofertas.py`.
 - O motor do simulador é um arquivo só, `painel/motor.js`: o painel usa e o pytest testa (via
   Node) contra uma conta refeita em Python. Mudou a regra de cálculo, muda lá e nos testes.
 - Restrições: **custo zero**. A coleta é educada: sequencial, com pausa curta e User-Agent do

@@ -79,3 +79,46 @@ def test_banco_liquidado_nao_vira_outro_banco_pelo_nome():
     assert resolve("22222222000100", "BANCO TESTEZ S.A.") == ("22222222", "emissor em liquidação extrajudicial")
     # CNPJ fora do cadastro: aí sim o nome decide
     assert resolve("99999999000100", "BANCO TESTEZ DE INVESTIMENTO") == ("33333333", "")
+
+
+def _linha(dist, grupo, taxa, emissor="BANCO TESTE S.A."):
+    return {"dist": dist, "grupo": grupo, "grupoNome": emissor, "emissor": emissor, "cnpj": "11111111", "status": "",
+            "publico": "PF", "indexador": "CDI", "fonteTip": "mediana das operações", "taxaTip": taxa, "alerta": None}
+
+
+def _oferta(dist, grupo, taxa):
+    return {"dist": dist, "grupo": grupo, "indexador": "CDI", "taxa": taxa}
+
+
+def test_conferencia_das_taxas_altas():
+    # casos de 18/12/2026: Stone (página confirma 160%), Rico (200% no Open Finance, página anuncia 120%),
+    # Monte Bravo (mesmo grupo, sem página), Itaú vendendo CDB de outro banco, PagBank (CNPJ fora do IF.data)
+    from relatorios.painel import conferencia
+    linhas = [
+        _linha("Stone e Ton", "G_STONE", 1.60), _linha("Rico", "G_XP", 2.00), _linha("Rico", "G_XP", 1.05),
+        _linha("Monte Bravo", "G_XP", 1.50), _linha("Itaú", "G_RODOBENS", 1.37), _linha("Itaú", "G_ITAU", 1.00),
+        _linha("PagBank", "G_PAG", 1.30), _linha("Neon", "G_NEON", 1.09),
+    ]
+    dist_grupo = {"Stone e Ton": "G_STONE", "Rico": "G_XP", "Monte Bravo": "G_XP", "Itaú": "G_ITAU", "PagBank": None,
+                  "Neon": "G_NEON"}
+    ofertas = [_oferta("Stone e Ton", "G_STONE", 1.60), _oferta("Rico", "G_XP", 1.20), _oferta("PagBank", "G_PAG", 1.30),
+               _oferta("Itaú", "G_RODOBENS", 1.50)]  # oferta de terceiro não confere a linha de terceiro
+    paginas = [{"dist": "Rico"}, {"dist": "Stone e Ton"}]
+    pares, resumo = conferencia(linhas, dist_grupo, ofertas, paginas)
+    st = {(p["dist"], p["grupo"]): p["status"] for p in pares}
+    assert st == {("Stone e Ton", "G_STONE"): "confirmada", ("PagBank", "G_PAG"): "confirmada",
+                  ("Rico", "G_XP"): "taxa menor na página", ("Monte Bravo", "G_XP"): "não conferida",
+                  ("Itaú", "G_RODOBENS"): "terceiros"}
+    rico = next(p for p in pares if p["dist"] == "Rico")
+    assert rico["taxaTip"] == 2.00 and rico["registros"] == 1 and rico["paginas"] == [0] and rico["ofertas"] == [1]
+    assert resumo == {"registros": 5, "pares": 5, "grupos": 4, "distribuidores": 5, "proprio": 4, "terceiros": 1,
+                      "confirmadas": 2, "taxa_menor": 1, "nao_conferidas": 1}
+
+
+def test_conferencia_tolera_arredondamento_e_aceita_site_do_emissor():
+    from relatorios.painel import SITE_DO_EMISSOR, conferencia
+    linhas = [_linha("Banco Safra", "G_SAFRA", 1.199)]
+    pares, _ = conferencia(linhas, {"Banco Safra": "G_SAFRA"}, [_oferta(SITE_DO_EMISSOR, "G_SAFRA", 1.20)], [])
+    assert pares[0]["status"] == "confirmada"
+    pares, _ = conferencia(linhas, {"Banco Safra": "G_SAFRA"}, [_oferta(SITE_DO_EMISSOR, "G_SAFRA", 1.19)], [])
+    assert pares[0]["status"] == "taxa menor na página"

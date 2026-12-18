@@ -1,4 +1,5 @@
-"""Rodada diária do painel: Open Finance (CDB) + cadastro do BCB e IF.data + CDI + painel.
+"""Rodada diária do painel: Open Finance (CDB) + cadastro do BCB e IF.data + CDI + páginas de oferta +
+painel.
 
 Feita para a tarefa agendada do Windows (`configurar_tarefa.ps1`), que chama este arquivo com o
 `pythonw.exe` do projeto, sem janela. Também roda à mão: `uv run python atualizar.py`.
@@ -7,6 +8,8 @@ Feita para a tarefa agendada do Windows (`configurar_tarefa.ps1`), que chama est
   regravado inteiro. Rodar duas vezes no mesmo dia não duplica nada.
 - O Open Finance só mostra o dado de hoje: dia perdido não se recupera. O CDI vem com os
   últimos 10 dias, então se recupera sozinho.
+- As páginas de oferta (fontes/promocoes.csv) conferem as taxas a partir de 110% do CDI: uma
+  leitura por página, por dia. Página que falha num dia fica com a última leitura (até 7 dias).
 - Um passo que falha não impede os outros: o painel é refeito com o último dado que houver.
 - Log em `atualizacao.log` (fora do git).
 """
@@ -27,6 +30,8 @@ PASSOS = [
     # do emissor): sem isso, um banco liquidado continuaria no simulador
     ("cadastro do BCB e IF.data", ["-m", "coleta.bcb"]),
     ("CDI do BCB", ["-m", "coleta.cdi"]),
+    # conferência das taxas a partir de 110% do CDI nas páginas públicas de oferta
+    ("páginas de oferta", ["-m", "coleta.prateleiras", "--promocoes"]),
     ("painel", ["-m", "relatorios.painel"]),
 ]
 SEM_JANELA = getattr(subprocess, "CREATE_NO_WINDOW", 0)

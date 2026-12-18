@@ -17,7 +17,8 @@ O produto em construção é o **simulador de migração**: quem tem, por exempl
 100% do CDI vê quanto ganharia a mais, já descontado o IR, migrando para os CDBs que pagam mais,
 até o limite do FGC por conglomerado. A ideia de negócio é cobrar uma parte desse ganho extra.
 Fundos, LCI/LCA, crédito privado e Tesouro ficam para depois; o que o Passo 2 coletou continua na
-base.
+base. Desde 18/12/2026, as taxas a partir de 110% do CDI são conferidas todo dia nas páginas
+públicas das ofertas (ver "Conferência das taxas altas", abaixo).
 
 ## Como funciona
 1. **Praticado:** os dados abertos do Open Finance mostram o que cada instituição oferece e
@@ -43,11 +44,13 @@ base.
    (mínima, típica e máxima) e cobertura. Motor com testes (`painel/motor.js`, `tests/`), regras
    conferidas na fonte (`motor/parametros.py`) e CDI do BCB (`coleta/cdi.py`)
 6. ✅ Rodada diária automática (17/12/2026): `atualizar.py` (Open Finance + cadastro do BCB e
-   IF.data + CDI + painel) na
+   IF.data + CDI + páginas de oferta, desde 18/12 + painel) na
    tarefa `letras-miudas-atualizar` do Windows, às 8h (`configurar_tarefa.ps1`)
 7. Pré e IPCA+ no simulador, comparados pela curva de juros (hoje só entram no ranking)
-8. Letras miúdas das promoções (teto, "só conta nova") ao lado do praticado: as vitrines do
-   Passo 4 e, mais tarde, a camada com login
+8. Letras miúdas das promoções (teto, "só conta nova") ao lado do praticado. ✅ Desde 18/12/2026,
+   para as taxas a partir de 110% do CDI vendidas no canal do próprio grupo: páginas públicas
+   lidas todo dia (`fontes/promocoes.csv`). Falta a prateleira de terceiros (42 pares, só com
+   login)
 
 Depois de 100% dos CDBs: os outros produtos.
 
@@ -114,7 +117,8 @@ Ficam de fora:
 - **Praticado, não oferta de hoje:** as taxas são as praticadas no mês anterior, e o Open Finance
   não traz teto de valor, "só para novos clientes" nem validade. As maiores taxas de prazo curto
   (XP/Rico a 200% do CDI, Stone a 160%) têm cara de promoção: é preciso conferir na prateleira e
-  descartar se for o caso.
+  descartar se for o caso. Desde 18/12, o painel faz essa conferência nas páginas públicas (seção
+  seguinte).
 - **Prazo em faixas:** o vencimento vem só como "até 360", "361 a 1080" ou "mais de 1080" dias.
   Um CDB sem liquidez diária entra quando o prazo escolhido cai na faixa do vencimento, e a conta
   supõe que ele vence no fim do prazo.
@@ -161,6 +165,102 @@ Ficam de fora:
   alerta tinham taxa típica de no máximo 106% do CDI, então os planos dos exemplos não mudam.
 
 É uma simulação informativa, não uma recomendação de investimento.
+
+## Conferência das taxas altas nas páginas públicas (18/12/2026)
+
+O Open Finance não diz se uma taxa alta é promoção, prêmio de indicação ou oferta só para conta
+nova. Para as taxas a partir de 110% do CDI, o painel mostra o que a página pública da oferta
+anuncia hoje.
+
+**O universo (coleta de 18/12/2026, praticado em 11/2026):** no simulador, 192 combinações (245
+registros) têm taxa típica a partir de 110% do CDI. São 53 pares conglomerado do emissor ×
+distribuidor, de 46 conglomerados em 13 distribuidores:
+- **11 no canal do próprio grupo** (o distribuidor é do conglomerado do emissor): costumam ter
+  página pública da oferta;
+- **42 em prateleira de terceiros:** 40 no Itaú e no BTG Banking, mais o Banco Original no PicPay
+  e a Neon no Mercado Pago. A oferta e as condições só aparecem no app, com login, e não foram
+  lidas.
+
+O grupo do distribuidor vem do CNPJ do participante no diretório do Open Finance, ligado ao
+conglomerado do IF.data. O PagBank publica um CNPJ malformado (00856170100010) e conta como canal
+próprio porque só vende CDB de um conglomerado (BancoSeguro).
+
+**Situação de cada par** (`relatorios/painel.py`, `conferencia`):
+- **taxa confirmada:** uma página pública do distribuidor (ou o site do emissor), lida nos
+  últimos 7 dias, anuncia CDB em % do CDI do mesmo conglomerado a pelo menos a maior taxa típica
+  do par, com tolerância de 0,5 ponto por arredondamento;
+- **a página anuncia taxa menor:** a página mostra CDB do emissor, mas abaixo do praticado;
+- **não conferida:** canal próprio sem página pública da oferta, ou página lida sem CDB do emissor;
+- **prateleira de terceiros:** ver acima.
+
+No plano e no ranking, cada linha é comparada também pelo prazo: o anúncio de 120% do CDI por 180
+dias não confirma a linha do Banco XP que vence em mais de 1080 dias.
+
+**Resultado em 18/12/2026, nos 11 pares do canal próprio:**
+
+| Par (típica em 11/2026) | O que a página anuncia | Situação |
+|---|---|---|
+| Stone SCFI na Stone e Ton (160%) | Big Rendimento: 160% do CDI por 3 meses, até R$ 10 mil, só para quem tem Conta Stone; acima do limite, 100%; depois dos 3 meses, o CDB de melhor taxa disponível | confirmada |
+| BancoSeguro no PagBank (130%) | 130% do CDI (carência de 1 dia, mínimo de R$ 500) para novos clientes ou quem não investe há mais de 6 meses, até R$ 2 milhões; o PagBank pode antecipar o vencimento | confirmada |
+| Banco XP na Rico (200%) | 120% do CDI, de R$ 1 mil a R$ 50 mil por CPF, 180 dias, só para quem abriu conta no mês ou é cliente inativo e não investiu nesse CDB pela XP, Clear ou Modal | taxa menor |
+| Banco XP na XP (150%) | 120% do CDI para novos clientes, de R$ 1 mil a R$ 50 mil, 180 dias | taxa menor |
+| Safra no Banco Safra (143,5%) | 110% do CDI para novos clientes; o regulamento exige aporte de R$ 300 mil numa aplicação só, carência e vencimento de 12 meses e contratação pelo gerente, até 31/12/2026 | taxa menor |
+| BMG no Banco Bmg (114%) | site do emissor, lido em 16/12: 107% do CDI (CDB Super Poup, na simulação da página) | taxa menor |
+| Mercado Crédito no Mercado Pago (140%) | Cofrinhos até 140% do CDI, mas a página não diz que é CDB (ver abaixo) | não conferida |
+| Banco XP na Monte Bravo (150%), na Azimut (115%) e na Clear (112%); PicPay Bank no PicPay (116%) | sem página pública da oferta | não conferida |
+
+- **XP e Rico, 150% e 400% do CDI no Open Finance:** a explicação provável é o prêmio do programa
+  de indicação. Os regulamentos achados no site da XP são de 2025 (XP de 29/08 a 30/09/2025, Rico
+  de 01 a 31/10/2025): para quem indica, uma vez só, CDB Banco XP de 400% do CDI por 30 dias (de
+  R$ 100 a R$ 3 mil) e de 150% por 60 dias (de R$ 20 mil a R$ 60 mil na XP, de R$ 10 mil na Rico).
+  Não achei regulamento de 2026.
+- **Mercado Pago:** a página dos Cofrinhos anuncia até 140% do CDI, mas 140% só até R$ 10 mil; o
+  Cofrinho Mercado Livre paga 140% até R$ 2 mil, até 31/12, com rendimento só para compras no
+  Mercado Livre; 120% com o Meli+; 115% trazendo R$ 1.000 por mês. A página não diz que o Cofrinho
+  é CDB, e o Open Finance publica o 140% com resgate só no vencimento (o Cofrinho tem resgate a
+  qualquer momento): a página não confere a linha.
+- **BMG:** a página do BMG recusou leituras repetidas em 16/12 (HTTP 403) e os termos de uso dela
+  não foram lidos; por isso ela não está na lista diária. A leitura de 16/12 vale até 23/12.
+- **Safra:** a mesma página era vitrine (`site_58160789`) e agora é fonte de promoções; o painel
+  usa a leitura mais nova de cada página.
+
+**As páginas** (`fontes/promocoes.csv`): lista conferida à mão, com o robots.txt e os termos de
+uso lidos em 18/12/2026, e uma nota com o que foi conferido à mão (o painel mostra a nota no
+detalhe da linha). `coleta.prateleiras --promocoes` lê cada página uma vez por dia, na rodada
+diária. Termos de uso:
+- **XP, Rico e Stone:** não achei termos de uso gerais dos sites. O PDF de regras da Rico recusa
+  leitor automático (HTTP 403), e isso não foi contornado. Os termos do conteúdo da XP vedam
+  reproduzir para terceiros sem autorização.
+- **PagBank** (Regras de Uso, 1.5, n) e **Safra** (Termos de Uso): vedam copiar ou reproduzir
+  conteúdo do site.
+- **Mercado Pago** (Termos e Condições de Uso): nada sobre leitura automática ou cópia.
+
+Em todos os casos o projeto só lê. O bruto fica fora do git (`dados/`), e o painel mostra os dados
+da oferta (taxa, prazo, valores, condições) com o link. O trecho da página aparece só ao passar o
+mouse, como prova; antes de publicar o painel, isso precisa ser revisto.
+
+**Leitor** (`coleta/prateleiras.py`, fontes `promo_<distribuidor>`): é o leitor genérico das
+vitrines, com ajustes para página de campanha:
+- trecho maior em volta da taxa;
+- o mesmo bloco repetido na página vira uma oferta só;
+- a manchete antes da taxa ("EXCLUSIVO PARA NOVOS CLIENTES CDB 120% do CDI") conta como condição;
+- "de R$ 1 mil a R$ 50 mil" vira mínimo e teto, e "prazo de 180 dias" vira prazo;
+- "160% do CDI por 3 meses" é o período da taxa, não o prazo do CDB;
+- "novos investidores" e "não investem há mais de 6 meses" contam como "só para novos clientes".
+
+O leitor pega a taxa perto da palavra CDB. Na tabela do PagBank, pega só 4 das 9 linhas (130%,
+105%, 104% e 103%), sem carência nem mínimo. Para a conferência basta a de 130%; um leitor próprio
+da tabela fica para depois.
+
+**Verificação (18/12/2026):**
+- `fontes/teste_fontes.py`, candidata nova "Páginas de oferta": 5 de 6 páginas com taxa de CDB. A
+  do Mercado Pago não mostra CDB, como esperado (`minimo` 0 na lista).
+- `auditoria/audita_ofertas.py` agora confere cada oferta só com o HTML da página (o bruto guarda
+  também a nota escrita à mão, que não pode servir de prova), incluindo mínimo, teto e condições:
+  56 de 56 (47 de 16/12 e 9 de 18/12).
+- `auditoria/audita_painel.py` refaz os 53 pares por outro caminho (SQL direto na base): 0
+  diferenças.
+- pytest: 23 testes (7 novos, da regra de conferência e do leitor).
 
 ## Universo dos CDBs (16/12/2026)
 
@@ -499,13 +599,14 @@ uv run python -m coleta.openfinance --familias bank-fixed-incomes   # só renda 
 uv run python -m coleta.openfinance --sem-baixar         # recarrega a base do bruto do dia, sem rede
 uv run python -m coleta.bcb                              # universo do BCB: instituições + IF.data
 uv run python -m coleta.prateleiras                      # ofertas do dia: prateleiras e vitrines públicas
+uv run python -m coleta.prateleiras --promocoes          # só as páginas de oferta (conferência das taxas a partir de 110%)
 uv run python -m fontes.varre_sites_emissores            # varre os sites dos emissores (descoberta, ~1 h)
 uv run python -m relatorios.cobertura_cdb                # cobertura dos CDBs ("X de N") + CSVs
 uv run python -m coleta.cdi                              # CDI do BCB (SGS 4389)
 uv run python -m relatorios.painel                       # gera dados/painel.html (abre no navegador)
-uv run pytest                                            # testes do motor e do gerador do painel (precisa do Node)
+uv run pytest                                            # testes do motor, do gerador do painel e do leitor (precisa do Node)
 uv run python auditoria/audita_bruto.py                  # auditoria da base (um script por camada; ver "Auditoria da base")
-uv run python atualizar.py                               # rodada diária: Open Finance (CDB) + BCB/IF.data + CDI + painel
+uv run python atualizar.py                               # rodada diária: Open Finance (CDB) + BCB/IF.data + CDI + páginas de oferta + painel
 powershell -File configurar_tarefa.ps1                   # registra a tarefa diária do Windows (8h)
 ```
 A rodada diária grava o log em `atualizacao.log`. A tarefa `letras-miudas-atualizar` roda só com

@@ -285,6 +285,72 @@
     return [g[3] != null ? "Basileia " + pct1(g[3]) : null, g[0] != null ? "ativo " + brlGrande(g[0]) : null].filter(Boolean).join(" · ");
   }
   const linhaEmissor = (o) => [o.grupoNome ? "conglomerado: " + o.grupoNome : "", saudeTxt(o)].filter(Boolean).join(" · ");
+  const link = (u, texto) => u && /^https?:\/\//i.test(u) ? el("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: texto }) : null;
+
+  // ---------- conferência das taxas altas nas páginas públicas (relatorios/painel.py, conferencia) ----------
+  // por par conglomerado do emissor × distribuidor: "confirmada" (a página lida anuncia a taxa),
+  // "taxa menor na página", "não conferida" (canal do próprio grupo sem página que mostre o CDB) ou
+  // "terceiros" (prateleira de outro conglomerado). Linha a linha, confLinha compara também o prazo.
+  const CONF = DADOS.conferencia || { limiar: Infinity, tolerancia: 0, pares: [], ofertas: [], paginas: [], resumo: null };
+  const PARES = new Map(CONF.pares.map((p) => [p.grupo + "|" + p.dist, p]));
+  const ORDEM_CONF = { confirmada: 0, "taxa menor na página": 1, "não conferida": 2, terceiros: 3 };
+  const SITUACAO_CONF = { confirmada: "taxa confirmada", "taxa menor na página": "a página anuncia taxa menor", "não conferida": "não conferida", terceiros: "prateleira de terceiros" };
+  const acimaDoLimiar = (o) => o.simulavel && o.taxaTip >= CONF.limiar - 1e-9;
+  function paresDe(o) {
+    if (!acimaDoLimiar(o)) return [];
+    return o.dist.split("; ").map((d) => PARES.get(o.grupo + "|" + d)).filter(Boolean)
+      .sort((a, b) => ORDEM_CONF[a.status] - ORDEM_CONF[b.status]);
+  }
+  function ofertaTxt(x) {
+    const partes = [x.taxa != null ? taxaTxt(x.taxa, "CDI") : x.taxaTexto];
+    if (x.prazo) partes.push(x.prazo);
+    if (x.min != null && x.max != null) partes.push(`de ${brlCurto(x.min)} a ${brlCurto(x.max)}`);
+    else if (x.max != null) partes.push(`até ${brlCurto(x.max)}`);
+    else if (x.min != null) partes.push(`a partir de ${brlCurto(x.min)}`);
+    if (x.cond) partes.push(x.cond);
+    return partes.join(", ");
+  }
+  const ofertasDe = (p) => p.ofertas.map((i) => CONF.ofertas[i]);
+  const maiorTaxa = (xs) => xs.reduce((a, b) => ((b.taxa ?? 0) > (a.taxa ?? 0) ? b : a));
+  const semOfertaTxt = (p) => p.status === "terceiros" ? `as condições só aparecem no app de ${p.dist}` : p.paginas.length ? "a página lida não mostra CDB deste emissor" : "sem página pública da oferta";
+  // prazo anunciado ("180 dias", "2 anos") em dias, para comparar com a faixa do Open Finance
+  const FAIXA_DIAS = { "1_360": [1, 360], "361_1080": [361, 1080], "1081+": [1081, Infinity] };
+  function diasDoPrazo(t) {
+    const m = /(\d{1,4})\s*(dias?|m[eê]s|meses|anos?)\b/i.exec(t || "");
+    if (!m) return null;
+    const n = parseInt(m[1], 10), u = m[2].toLowerCase();
+    return u.startsWith("dia") ? n : u.startsWith("ano") ? n * 365 : n * 30;
+  }
+  function divergencias(o, x) {  // o que impede a oferta da página de confirmar a linha do Open Finance
+    const d = [];
+    if (x.taxa == null || x.taxa < o.taxaTip - CONF.tolerancia) d.push(`taxa abaixo dos ${taxaTxt(o.taxaTip, "CDI")} praticados`);
+    const dias = diasDoPrazo(x.prazo), faixa = FAIXA_DIAS[o.prazo];
+    if (dias != null && faixa && (dias < faixa[0] || dias > faixa[1])) d.push(`prazo fora da faixa desta linha, ${PRAZO[o.prazo]}`);
+    return d;
+  }
+  function confLinha(o) {  // {p: par, x: oferta da página, ok: se ela confirma a linha, porque: o que diverge}
+    const ps = paresDe(o);
+    if (!ps.length) return null;
+    for (const p of ps) {
+      const x = ofertasDe(p).find((y) => !divergencias(o, y).length);
+      if (x) return { p, x, ok: true, porque: [] };
+    }
+    const p = ps.find((q) => q.ofertas.length) || ps[0];
+    if (!p.ofertas.length) return { p, x: null, ok: false, porque: [] };
+    const x = maiorTaxa(ofertasDe(p));
+    return { p, x, ok: false, porque: divergencias(o, x) };
+  }
+  function confLinhaTxt(c) {
+    if (c.ok) return `taxa confirmada na página lida em ${dataBR(c.x.data)}: ${ofertaTxt(c.x)}`;
+    if (c.x) return `não confirmada: a página lida em ${dataBR(c.x.data)} anuncia ${ofertaTxt(c.x)} (${c.porque.join("; ")})`;
+    return `${SITUACAO_CONF[c.p.status]}: ${semOfertaTxt(c.p)}`;
+  }
+  function confCelula(o) {
+    const c = confLinha(o);
+    if (!c) return null;
+    return el("span", { class: "pequeno" }, c.ok ? null : el("span", { class: "icone-alerta", "aria-hidden": "true", text: "⚠ " }),
+      `acima de ${pct(CONF.limiar)} do CDI, ${confLinhaTxt(c)}`);
+  }
 
   const CHAVE_LS = "letras-miudas-br:descartados";
   let descartados = new Set();
@@ -372,7 +438,7 @@
       const o = p.alt;
       const uso = Math.min(p.brutoFim / limite, 1);
       corpo.append(el("tr", {},
-        el("td", { text: o.dist }),
+        el("td", {}, o.dist, confCelula(o)),
         el("td", {}, o.emissor, el("span", { class: "pequeno", text: linhaEmissor(o) })),
         celulaTaxa(o, p.r),
         el("td", {}, PRAZO[o.prazo] || o.prazo, el("span", { class: "pequeno", text: (RESGATE[o.resgate] || o.resgate) + (o.resgate === "DIARIA_PRAZO_CARENCIA" ? `, carência ${PRAZO[o.carencia] || o.carencia}` : "") })),
@@ -402,9 +468,18 @@
     const ul = $("avisos");
     ul.textContent = "";
     const item = (texto) => ul.append(el("li", {}, el("span", { class: "icone", "aria-hidden": "true", text: "⚠" }), el("span", { text: texto })));
-    item(`As taxas são as praticadas em ${DADOS.mes_praticado}, não ofertas de hoje. O Open Finance não informa teto de valor, "só para novos clientes" nem validade: confira cada CDB na prateleira do distribuidor antes de migrar e descarte o que não valer para o cliente. Taxa muito acima de 130% do CDI costuma ser promoção com essas condições.`);
+    item(`As taxas são as praticadas em ${DADOS.mes_praticado}, não ofertas de hoje. O Open Finance não informa teto de valor, "só para novos clientes" nem validade: confira cada CDB na prateleira do distribuidor antes de migrar e descarte o que não valer para o cliente. Taxa muito acima de 130% do CDI costuma ser promoção com essas condições. As linhas a partir de ${pct(CONF.limiar)} do CDI trazem a conferência na página pública, quando há.`);
     if (r.pernas.some((p) => p.alt.resgate !== "DIARIA"))
       item("O Open Finance dá o vencimento só em faixas (até 360 dias, 361 a 1080, mais de 1080). Para CDB sem liquidez diária, a conta supõe que ele vence no fim do prazo escolhido: confira o vencimento exato.");
+    for (const { alt: o } of r.pernas) {
+      const c = confLinha(o);
+      if (!c) continue;
+      const nome = `${o.emissor} em ${c.p.dist}`, pratic = `${taxaTxt(o.taxaTip, "CDI")} praticado em ${DADOS.mes_praticado}`;
+      if (c.ok) item(`${nome}: ${pratic}; a página lida em ${dataBR(c.x.data)} confirma a taxa: ${ofertaTxt(c.x)}. Confira se as condições valem para o cliente.`);
+      else if (c.x) item(`${nome}: ${pratic}, mas a página lida em ${dataBR(c.x.data)} anuncia ${ofertaTxt(c.x)} (${c.porque.join("; ")}). Descarte a linha ou confira no app antes de migrar.`);
+      else if (c.p.status === "não conferida") item(`${nome}: ${pratic}, não conferido numa página pública (${semOfertaTxt(c.p)}). Taxa assim costuma ser promoção encerrada, prêmio de indicação ou oferta só para novos clientes: confira no app antes de migrar.`);
+      else item(`${nome}: ${pratic}, numa prateleira de terceiros; ${semOfertaTxt(c.p)}.`);
+    }
     for (const a of r.avisos) item(a);
   }
 
@@ -543,6 +618,14 @@
         dl([["Nome", o.grupoNome], ["Índice de Basileia", cg[3] != null ? pct1(cg[3]) : null],
           ["Ativo total", cg[0] != null ? brlGrande(cg[0]) : null], ["Patrimônio líquido", cg[2] != null ? brlGrande(cg[2]) : null],
           ["Captações", cg[1] != null ? brlGrande(cg[1]) : null]])) : null,
+      paresDe(o).length ? secao(`Conferência na página pública (taxa a partir de ${pct(CONF.limiar)} do CDI)`,
+        ...paresDe(o).map((p) => el("div", { style: "margin-bottom: 8px" },
+          el("div", { text: `${p.dist}: ${SITUACAO_CONF[p.status]}` + (p.ofertas.length ? "" : ` (${semOfertaTxt(p)})`) }),
+          ...ofertasDe(p).map((x) => {
+            const d = divergencias(o, x);
+            return el("span", { class: "pequeno", title: x.trecho || "" }, `${ofertaTxt(x)} (lida em ${dataBR(x.data)}; ${d.length ? d.join("; ") : "confirma esta linha"}) `, link(x.url, "página"));
+          }),
+          ...p.paginas.map((i) => CONF.paginas[i]).filter((g) => g.obs).map((g) => el("p", { class: "nota", text: "Conferido à mão: " + g.obs }))))) : null,
       secao("Onde comprar", ...dists,
         el("p", { class: "nota", text: `${NF0.format(o.n)} registro${o.n > 1 ? "s" : ""} do Open Finance nesta linha.` }),
         o.alerta ? el("p", { class: "nota" }, el("span", { class: "icone-alerta", "aria-hidden": "true", text: "⚠ " }), "Dado publicado: " + o.alerta) : null));
@@ -606,7 +689,7 @@
         el("td", {}, RESGATE[o.resgate] || o.resgate || "—", el("span", { class: "pequeno", text: o.resgate === "DIARIA_PRAZO_CARENCIA" ? "carência " + (PRAZO[o.carencia] || o.carencia) : "" })),
         el("td", { class: "num", text: o.valorMin != null ? brl(o.valorMin) : "—" }),
         el("td", { class: "num", text: liquido }),
-        el("td", {}, situacao, o.alerta ? el("span", { class: "pequeno" }, el("span", { class: "icone-alerta", "aria-hidden": "true", text: "⚠ " }), "dado publicado: " + o.alerta) : null),
+        el("td", {}, situacao, confCelula(o), o.alerta ? el("span", { class: "pequeno" }, el("span", { class: "icone-alerta", "aria-hidden": "true", text: "⚠ " }), "dado publicado: " + o.alerta) : null),
         el("td", { class: "botoes" },
           el("button", { class: "x", type: "button", text: aberto ? "Fechar" : "Detalhes", "aria-expanded": String(aberto),
             onclick: () => { if (abertos.has(o)) abertos.delete(o); else abertos.add(o); desenhaRanking(); } }),
@@ -629,6 +712,36 @@
         tile("No simulador", NF0.format(R.combinacoes_simulaveis), `combinações de ${NF0.format(R.emissores_simulaveis)} emissores (PF, % do CDI, com operação no mês, taxa válida, sem problema no dado publicado)`)),
       U ? el("p", { class: "nota", text: `Universo: ${NF0.format(U.no_of)} de ${NF0.format(U.n)} instituições que captam depósito a prazo têm CDB no Open Finance (${pct(U.saldo_no_of / U.saldo_n)} do saldo de depósito a prazo), pelo relatório de cobertura de ${dataBR(U.data_of)}.` }) : null,
       el("p", { class: "nota", text: `Dado publicado: ${NF0.format(R.reclassificados)} registros vêm com indexador "OUTROS", mas a informação adicional e as taxas mostram que são prefixados, e foram reclassificados; ${NF0.format(R.com_alerta)} trazem algum problema (taxa zerada, mínima maior que a máxima, faixa fora da mínima e da máxima, taxa fora da escala do indexador, % das operações que não fecha 100%), mostrado na linha e posto depois dos demais no ranking. Saúde do emissor pelo IF.data de ${IFDATA_MES} para ${NF0.format(R.conglomerados_com_ifdata)} de ${NF0.format(R.grupos)} conglomerados.` })));
+
+    if (CONF.resumo) {
+      const RC = CONF.resumo;
+      const linhasConf = CONF.pares.map((p) => {
+        const ofs = ofertasDe(p), pags = p.paginas.map((i) => CONF.paginas[i]);
+        const extras = ofs.filter((x) => !pags.some((g) => g.fonte === x.fonte));  // site do emissor
+        const emissores = p.emissores.join("; ");
+        return el("tr", {},
+          el("td", {}, emissores, p.grupoNome && p.grupoNome !== emissores ? el("span", { class: "pequeno", text: "conglomerado: " + p.grupoNome }) : null),
+          el("td", { text: p.dist }),
+          el("td", { class: "num", text: taxaTxt(p.taxaTip, "CDI") }),
+          el("td", { text: SITUACAO_CONF[p.status] }),
+          el("td", {}, ...(ofs.length ? ofs.map((x) => el("div", { title: x.trecho || "", text: ofertaTxt(x) })) : [semOfertaTxt(p)])),
+          el("td", {}, ...pags.map((g) => el("div", {}, link(g.url, "página") || g.url, g.lida ? ` lida em ${dataBR(g.lida)}` : " não lida",
+            g.obs ? el("span", { class: "pequeno", text: g.obs }) : null)),
+            ...extras.map((x) => el("div", {}, link(x.url, "site do emissor"), ` lido em ${dataBR(x.data)}`))));
+      });
+      caixa.append(el("div", { class: "card" },
+        el("h2", { text: `Taxas a partir de ${pct(CONF.limiar)} do CDI: conferência nas páginas públicas` }),
+        el("div", { class: "tiles" },
+          tile("Combinações no simulador", NF0.format(CONF.combinacoes), `${NF0.format(RC.registros)} registros do Open Finance, de ${NF0.format(RC.grupos)} conglomerados em ${NF0.format(RC.distribuidores)} distribuidores`),
+          tile("Pares emissor × distribuidor", NF0.format(RC.pares), `${NF0.format(RC.proprio)} no canal do próprio grupo; ${NF0.format(RC.terceiros)} em prateleira de terceiros`),
+          tile("Taxa confirmada numa página pública", `${NF0.format(RC.confirmadas)} de ${NF0.format(RC.proprio)}`, `pares do canal do próprio grupo; em ${NF0.format(RC.taxa_menor)} a página anuncia taxa menor, ${NF0.format(RC.nao_conferidas)} sem página que mostre o CDB`),
+          tile("Páginas lidas", `${NF0.format(CONF.paginas.filter((g) => g.lida).length)} de ${NF0.format(CONF.paginas.length)}`, `nos últimos ${CONF.validade_dias} dias (fontes/promocoes.csv)`)),
+        el("div", { class: "tabela" }, el("table", {},
+          el("thead", {}, el("tr", {}, el("th", { text: "Emissor" }), el("th", { text: "Distribuidor" }), el("th", { class: "num", text: `Típica em ${DADOS.mes_praticado}` }),
+            el("th", { text: "Situação" }), el("th", { text: "O que a página anuncia" }), el("th", { text: "Página" }))),
+          el("tbody", {}, ...linhasConf))),
+        el("p", { class: "nota", text: `Taxa confirmada: uma página pública do distribuidor (ou o site do emissor), lida nos últimos ${CONF.validade_dias} dias, anuncia CDB em % do CDI do mesmo conglomerado a pelo menos a maior taxa típica do par (menos ${NF1.format(CONF.tolerancia * 100)} ponto, por arredondamento); a coluna mostra o que ela anuncia, com as letras miúdas que o leitor acha (prazo, faixa de valor, só para novos clientes, taxa só nos primeiros meses). No plano e no ranking, cada linha é comparada também pelo prazo. A página anuncia taxa menor: a taxa do Open Finance, praticada em ${DADOS.mes_praticado}, não está na página de hoje (promoção encerrada, prêmio de indicação ou condição que a página não mostra). Não conferida: o canal é do próprio grupo, mas não há página pública da oferta ou a página lida não mostra CDB do emissor. Prateleira de terceiros: o distribuidor é de outro conglomerado; a oferta e as condições só aparecem no app, com login, e não foram lidas. A lista de páginas é conferida à mão, com robots.txt e termos de uso lidos, e cada página é lida uma vez por dia.` })));
+    }
 
     const dist = el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Distribuidor (marca)" }), el("th", { class: "num", text: "Registros de CDB" }),
       el("th", { class: "num", text: "Emissores" }), el("th", { class: "num", text: "Sem taxa" }), el("th", { class: "num", text: "No simulador" }))),

@@ -11,8 +11,15 @@ navegador sem servidor. Ela embute:
   de Basileia;
 - os problemas do dado publicado em cada linha (taxa zerada, mínima maior que a máxima...);
 - o CDI mais recente (`coleta/cdi.py`) e as regras de `motor/parametros.py`;
-- o motor `painel/motor.js` (o mesmo que os testes rodam) e a situação de cada endpoint.
-Antes: `coleta.openfinance`, `coleta.bcb` e `coleta.cdi`.
+- o motor `painel/motor.js` (o mesmo que os testes rodam) e a situação de cada endpoint;
+- a conferência das taxas a partir de 110% do CDI nas páginas públicas de oferta
+  (`coleta.prateleiras --promocoes`, lista em `fontes/promocoes.csv`): por par conglomerado do
+  emissor × distribuidor, "confirmada" (a página lida anuncia CDB do emissor a essa taxa, e mostra
+  as condições), "taxa menor na página" (a página anuncia CDB do emissor, mas abaixo do praticado),
+  "não conferida" (canal do próprio grupo sem página que mostre o CDB) ou "terceiros" (prateleira de
+  outro conglomerado: a oferta só aparece no app do distribuidor). A página compara linha a linha
+  também o prazo.
+Antes: `coleta.openfinance`, `coleta.bcb`, `coleta.cdi` e `coleta.prateleiras --promocoes`.
 
 Taxa típica de cada linha: a mediana das operações do mês, pelas 4 faixas que o Open Finance
 publica (valor e % das operações de cada faixa). Sem faixas com operação, fica a taxa mínima; sem
@@ -25,11 +32,11 @@ import argparse
 import json
 import unicodedata
 from collections import Counter, defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import duckdb
 
-from coleta.openfinance import BASE, RAIZ
+from coleta.openfinance import BASE, RAIZ, pasta_do_dia
 from motor.parametros import para_o_painel
 from relatorios.cobertura_cdb import SEGMENTOS_CDB, assinatura_nome, cnpj8, resolve_por_nome
 
@@ -45,6 +52,10 @@ POR_INDICE = {"CDI", "SELIC"}  # taxa em % do índice; nos demais indexadores, %
 AO_ANO_MAX = 0.5  # taxa ao ano acima disso é erro de escala (o BTG publica IPCA + 100% em 12/2026)
 INFO_VAZIA = {"", "NA", "N/A", "NULL", "UNSET", "INFORMACOES ADICIONAIS"}  # preenchimentos sem conteúdo
 INFO_PRE = {"PRE", "PREFIXADO", "PRE_FIXADO", "PREFIXED"}
+LIMIAR_CONFERIR = 1.10  # taxa típica (% do CDI) a partir da qual a linha é conferida na página pública
+VALIDADE_CONFERENCIA = 7  # dias: leitura de página mais velha que isso não confere nada
+TOLERANCIA_TAXA = 0.005  # 0,5 ponto de % do CDI: a página arredonda (119,9% praticado, 120% anunciado)
+SITE_DO_EMISSOR = "site do emissor"  # o distribuidor das vitrines em coleta/prateleiras.py
 # coleta/bcb.py, CONTAS_RESUMO: contas do relatório Resumo do IF.data, na ordem em que vão para a página
 CONTAS_RESUMO = {"140220": "ativo", "140239": "captacoes", "140246": "pl", "79664": "basileia"}
 
@@ -294,6 +305,118 @@ def endpoints(con, dia):
                    ORDER BY situacao <> 'completo' DESC, linhas DESC""", [dia]).fetchall()]
 
 
+def grupos_distribuidores(con, dia, cad):
+    """Conglomerado de cada distribuidor pelo CNPJ do participante do Open Finance (sem
+    conglomerado, a raiz do CNPJ, como no emissor); None se o CNPJ não estiver no IF.data (o PagBank
+    publica 00856170100010, um CNPJ malformado)."""
+    saida = {}
+    for dist, cnpj in con.execute(
+            """SELECT DISTINCT coalesce(nullif(split_part(marcas, ' | ', 1), ''), organizacao), participante_cnpj
+               FROM of_rfb_unico WHERE data_coleta = ? AND tipo = 'CDB' ORDER BY 1, 2""", [dia]).fetchall():
+        c = cnpj8(cnpj)
+        g = ((cad.get(c) or {}).get("cong") or c) if c in cad else None
+        if g or dist not in saida:
+            saida[dist] = g
+    return saida
+
+
+def ofertas_publicas(con, dia, grupo):
+    """Ofertas de CDB lidas nas páginas públicas (coleta.prateleiras) até `dia`: de cada página, a
+    leitura mais recente dos últimos VALIDADE_CONFERENCIA dias (a página do Safra foi vitrine até
+    16/12/2026 e é fonte de promoções desde 18/12: conta a leitura mais nova). Taxa em fração (1,2 =
+    120% do CDI)."""
+    if not tabela_existe(con, "ofertas"):
+        return []
+    saida = []
+    for (d, fonte, dist, emissor, c, idx, taxa_txt, pct, prazo, vmin, vmax, cond, url, lj) in con.execute(
+            """WITH ult AS (SELECT url, max(data_coleta) AS d FROM ofertas
+                            WHERE data_coleta BETWEEN ? AND ? GROUP BY url)
+               SELECT o.data_coleta, o.fonte, o.distribuidor, o.emissor_nome, o.emissor_cnpj8, o.indexador,
+                      o.taxa_texto, o.percentual_cdi, o.vencimento_texto, o.aplicacao_minima, o.aplicacao_maxima,
+                      o.condicoes, o.url, o.linha_json
+               FROM ofertas o JOIN ult ON o.url = ult.url AND o.data_coleta = ult.d
+               WHERE o.tipo = 'CDB' AND o.emissor_cnpj8 IS NOT NULL
+               ORDER BY o.distribuidor, o.fonte, o.percentual_cdi DESC NULLS LAST, o.taxa_texto""",
+            [dia - timedelta(days=VALIDADE_CONFERENCIA), dia]).fetchall():
+        saida.append({"data": str(d), "fonte": fonte, "dist": dist, "emissor": emissor, "cnpj": c, "grupo": grupo(c),
+                      "indexador": idx, "taxaTexto": taxa_txt, "taxa": round(pct / 100, 6) if pct is not None else None,
+                      "prazo": prazo, "min": vmin, "max": vmax, "cond": cond, "url": url,
+                      "trecho": json.loads(lj).get("contexto") if lj else None})
+    return saida
+
+
+def paginas_conferencia(dia):
+    """Páginas de fontes/promocoes.csv, com a data da leitura mais recente de cada uma até `dia`
+    (bruto em dados/raw), nos últimos VALIDADE_CONFERENCIA dias."""
+    from coleta.prateleiras import fontes
+    saida = []
+    for fonte, cfg in fontes().items():
+        if not cfg.get("campanha"):
+            continue
+        dias = (dia - timedelta(days=i) for i in range(VALIDADE_CONFERENCIA + 1))
+        lida = next((d for d in dias if (pasta_do_dia(d) / "prateleiras" / f"{fonte}.json.gz").exists()), None)
+        saida.append({"fonte": fonte, "dist": cfg["distribuidor"], "cnpj": cfg["emissor_cnpj8"], "url": cfg["url"],
+                      "obs": cfg.get("observacao"), "lida": str(lida) if lida else None})
+    return saida
+
+
+def conferencia(linhas, dist_grupo, ofertas, paginas, limiar=LIMIAR_CONFERIR):
+    """Conferência das taxas altas: as linhas do simulador com taxa típica a partir de `limiar`, por
+    par conglomerado do emissor × distribuidor.
+
+    - canal "próprio": o distribuidor é do conglomerado do emissor (o PagBank, com CNPJ fora do
+      IF.data, conta como próprio porque só vende CDB de um conglomerado); senão, "terceiros";
+    - situação, no canal próprio, pelas ofertas de CDB em % do CDI do mesmo conglomerado numa página
+      pública lida (do distribuidor ou do site do emissor): "confirmada" se alguma anuncia a maior
+      taxa típica do par (com TOLERANCIA_TAXA); "taxa menor na página" se todas anunciam menos;
+      "não conferida" se não há oferta. Fora do canal próprio, "terceiros": a oferta só aparece na
+      prateleira do distribuidor, com login.
+    `linhas`: as do catálogo, um distribuidor por linha; `ofertas` e `paginas`: de ofertas_publicas e
+    paginas_conferencia. Devolve os pares (com os índices das ofertas e páginas de cada um) e o resumo."""
+    grupos_do_dist = defaultdict(set)
+    for l in linhas:
+        if l["grupo"]:
+            grupos_do_dist[l["dist"]].add(l["grupo"])
+    pares = {}
+    for l in linhas:
+        if not simulavel(l) or l["taxaTip"] < limiar - 1e-9:
+            continue
+        p = pares.setdefault((l["grupo"], l["dist"]), {
+            "grupo": l["grupo"], "grupoNome": l["grupoNome"], "dist": l["dist"], "taxaTip": l["taxaTip"],
+            "registros": 0, "emissores": set()})
+        p["taxaTip"] = max(p["taxaTip"], l["taxaTip"])
+        p["registros"] += 1
+        p["emissores"].add(l["emissor"])
+    for p in pares.values():
+        g = dist_grupo.get(p["dist"])
+        proprio = g == p["grupo"] if g is not None else grupos_do_dist[p["dist"]] == {p["grupo"]}
+        p["canal"] = "próprio" if proprio else "terceiros"
+        p["ofertas"] = [i for i, o in enumerate(ofertas) if proprio and o["grupo"] == p["grupo"]
+                        and o["indexador"] == "CDI" and o["dist"] in (p["dist"], SITE_DO_EMISSOR)]
+        p["paginas"] = [i for i, x in enumerate(paginas) if x["dist"] == p["dist"]]
+        if not proprio:
+            p["status"] = "terceiros"
+        elif not p["ofertas"]:
+            p["status"] = "não conferida"
+        elif any((ofertas[i]["taxa"] or 0) >= p["taxaTip"] - TOLERANCIA_TAXA for i in p["ofertas"]):
+            p["status"] = "confirmada"
+        else:
+            p["status"] = "taxa menor na página"
+        p["emissores"] = sorted(p["emissores"])
+    ordem = {"confirmada": 0, "taxa menor na página": 1, "não conferida": 2, "terceiros": 3}
+    lista = sorted(pares.values(), key=lambda p: (ordem[p["status"]], -p["taxaTip"], p["dist"], p["grupoNome"] or ""))
+    proprios = [p for p in lista if p["canal"] == "próprio"]
+    resumo = {
+        "registros": sum(p["registros"] for p in lista), "pares": len(lista),
+        "grupos": len({p["grupo"] for p in lista}), "distribuidores": len({p["dist"] for p in lista}),
+        "proprio": len(proprios), "terceiros": len(lista) - len(proprios),
+        "confirmadas": sum(p["status"] == "confirmada" for p in lista),
+        "taxa_menor": sum(p["status"] == "taxa menor na página" for p in lista),
+        "nao_conferidas": sum(p["status"] == "não conferida" for p in lista),
+    }
+    return lista, resumo
+
+
 def universo_cdb(con):
     r = con.execute(
         """SELECT data_of, count(*) FILTER (WHERE situacao <> 'sem_deposito_a_prazo'),
@@ -324,6 +447,11 @@ def gera(dia=None):
         uni = universo_cdb(con)
         emissores, conglomerados = saude(con, dia_bcb, am, {l["cnpj"] for l in linhas if l["cnpj"]},
                                          {l["grupo"] for l in linhas if l["grupo"]})
+        _, grupo, _ = resolvedor(universo, indice, cad)
+        dist_grupo = grupos_distribuidores(con, dia, cad)
+        ofertas = ofertas_publicas(con, dia, grupo)
+    paginas = paginas_conferencia(dia)
+    pares, resumo_conf = conferencia(linhas, dist_grupo, ofertas, paginas)
 
     fora = Counter((l["emissor"], l["status"]) for l in linhas if l["status"])
     sim = [l for l in linhas if simulavel(l)]
@@ -350,6 +478,11 @@ def gera(dia=None):
         "taxa_valida": TAXA_VALIDA, "resumo": resumo, "endpoints": eps, "universo": uni,
         "urls": urls, "emissores": emissores, "conglomerados": conglomerados,
         "catalogo": compacta(juntas),
+        "conferencia": {
+            "limiar": LIMIAR_CONFERIR, "validade_dias": VALIDADE_CONFERENCIA, "tolerancia": TOLERANCIA_TAXA,
+            "combinacoes": sum(simulavel(l) and l["taxaTip"] >= LIMIAR_CONFERIR - 1e-9 for l in juntas),
+            "resumo": resumo_conf, "pares": pares, "ofertas": ofertas, "paginas": paginas,
+        },
     }
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     pagina = (MODELO.read_text(encoding="utf-8")
@@ -377,6 +510,12 @@ def main():
     print(f"  reclassificados de OUTROS para prefixado: {resumo['reclassificados']}; com alerta no dado publicado: "
           f"{resumo['com_alerta']}; IF.data {dados['cadastro']['ifdata_anomes']} para "
           f"{resumo['conglomerados_com_ifdata']} de {resumo['grupos']} conglomerados")
+    c = dados["conferencia"]
+    r = c["resumo"]
+    print(f"  a partir de {c['limiar']:.0%} do CDI no simulador: {c['combinacoes']} combinações, {r['pares']} pares "
+          f"emissor x distribuidor ({r['proprio']} no canal do próprio grupo, {r['terceiros']} em prateleira de "
+          f"terceiros); no canal próprio, taxa confirmada numa página pública: {r['confirmadas']}, página com taxa "
+          f"menor: {r['taxa_menor']}, não conferida: {r['nao_conferidas']}")
     print(f"Gravado {SAIDA.relative_to(RAIZ)} ({SAIDA.stat().st_size / 1e6:.1f} MB)")
 
 

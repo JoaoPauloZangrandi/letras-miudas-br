@@ -154,3 +154,48 @@ print(f"   emissores embutidos: {len(D['emissores'])}, diferentes da base {len(d
       f"diferentes {len(dif_c)}, grupos do catálogo sem dado {len(faltam_g)}")
 cdi = con.execute("SELECT data_ref, cdi_aa FROM cdi ORDER BY data_ref DESC LIMIT 1").fetchone()
 print(f"   CDI embutido {D['cdi']} x base {cdi}")
+
+# conferência das taxas altas: pares, canal e situação refeitos a partir do recálculo acima e da base
+CF = D.get("conferencia")
+if CF:
+    lim, tol, val = CF["limiar"], CF["tolerancia"], CF["validade_dias"]
+    pares = {}
+    for l in sim:
+        if l["taxaTip"] >= lim - 1e-9:
+            k = (l["grupo"], l["dist"])
+            pares[k] = max(pares.get(k, 0), l["taxaTip"])
+    # grupo do distribuidor: CNPJ do participante no IF.data; fora dele, o único grupo que ele vende
+    gd = {}
+    for dist, cong, achou in con.execute(
+            """SELECT DISTINCT coalesce(nullif(split_part(u.marcas, ' | ', 1), ''), u.organizacao),
+                      coalesce(i.conglomerado_prudencial, i.cnpj8), i.cnpj8 IS NOT NULL
+               FROM of_rfb_unico u LEFT JOIN ifdata_cadastro i
+                 ON i.anomes = ? AND i.cnpj8 = lpad(regexp_replace(u.participante_cnpj, '\\D', '', 'g'), 14, '0')[1:8]
+               WHERE u.data_coleta = ? AND u.tipo = 'CDB'""", [am, dia]).fetchall():
+        if achou:
+            gd[dist] = cong
+    vende = defaultdict(set)
+    for l in linhas:
+        if l["grupo"]:
+            vende[l["dist"]].add(l["grupo"])
+    ofs = con.execute(
+        """SELECT o.distribuidor, coalesce(i.conglomerado_prudencial, o.emissor_cnpj8), o.percentual_cdi / 100
+           FROM ofertas o
+           JOIN (SELECT url, max(data_coleta) d FROM ofertas WHERE data_coleta BETWEEN ? - INTERVAL (?) DAY AND ?
+                 GROUP BY url) u ON o.url = u.url AND o.data_coleta = u.d
+           LEFT JOIN ifdata_cadastro i ON i.anomes = ? AND i.cnpj8 = o.emissor_cnpj8
+           WHERE o.tipo = 'CDB' AND o.indexador = 'CDI' AND o.emissor_cnpj8 IS NOT NULL""",
+        [dia, val, dia, am]).fetchall()
+    meus = {}
+    for (g, dist), taxa in pares.items():
+        proprio = gd[dist] == g if dist in gd else vende[dist] == {g}
+        taxas = [t for d, og, t in ofs if og == g and d in (dist, "site do emissor")]
+        meus[(g, dist)] = ("terceiros" if not proprio else "não conferida" if not taxas else
+                           "confirmada" if max(t or 0 for t in taxas) >= taxa - tol else "taxa menor na página", round(taxa, 6))
+    deles = {(p["grupo"], p["dist"]): (p["status"], round(p["taxaTip"], 6)) for p in CF["pares"]}
+    dif = {k for k in meus.keys() | deles.keys() if meus.get(k) != deles.get(k)}
+    st = Counter(v[0] for v in meus.values())
+    print(f"   conferência: {len(meus)} pares recalculados, {len(deles)} na página, diferentes {len(dif)}; "
+          f"recálculo {dict(st)}; página {CF['resumo']}")
+    for k in sorted(dif, key=str)[:5]:
+        print(f"      {k}: recálculo {meus.get(k)} | página {deles.get(k)}")
